@@ -147,3 +147,55 @@ function drawChart(){
 render();
 })();
 </script>
+
+<script>
+(()=>{
+  let viewedDay=null;
+  const previousRender=render;
+  window.shiftToday=function(n){
+    const d=date(viewedDay||day());
+    d.setDate(d.getDate()+n);
+    const k=day(d);
+    viewedDay=k<day()?k:null;
+    render();
+  };
+  window.returnToday=function(){
+    viewedDay=null;
+    render();
+  };
+  render=function(){
+    previousRender();
+    if(tab!=='오늘')return;
+    const actual=day();
+    const k=viewedDay&&viewedDay<actual?viewedDay:actual;
+    const view=$('view');
+    const heading=view.querySelector(':scope > h2');
+    if(!heading)return;
+    const summary=heading.nextElementSibling;
+    const sort=summary.nextElementSibling;
+    const list=sort.nextElementSibling;
+    const addRow=list.nextElementSibling;
+    const memoSection=addRow.nextElementSibling;
+    const controls=document.createElement('div');
+    controls.className='row';
+    controls.style.cssText='justify-content:space-between;flex-wrap:nowrap';
+    controls.innerHTML=`<button aria-label="이전 날짜" onclick="shiftToday(-1)">‹</button>
+      <h2 style="margin:0;font-size:19px;text-align:center">${labelDay(k)}</h2>
+      <button aria-label="다음 날짜" onclick="shiftToday(1)" ${k===actual?'disabled style="opacity:.35"':''}>›</button>`;
+    heading.replaceWith(controls);
+    if(k!==actual){
+      summary.textContent='선택한 날짜의 성취 '+Object.keys(db.records[k]||{}).length+'개';
+      const back=document.createElement('button');
+      back.textContent='오늘로 돌아가기';
+      back.onclick=window.returnToday;
+      summary.after(back);
+      list.innerHTML=checklist(k);
+      addRow.hidden=true;
+      addRow.style.display='none';
+      if(memoSection)memoSection.outerHTML=memo(k);
+    }
+  };
+  render();
+})();
+</script>
+
