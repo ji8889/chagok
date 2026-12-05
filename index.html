@@ -44,3 +44,106 @@ async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!
 function render(){let today=day();$('nav').innerHTML=['오늘','기록','통계','설정'].map(x=>`<button class="${tab===x?'active':''}" onclick="tab='${x}';render()">${x}</button>`).join('');let h='';if(tab==='오늘'){let q=Math.floor(Date.UTC(...today.split('-').map((v,i)=>Number(v)-(i===1?1:0)))/86400000)%quotes.length;h=`<section class="quote"><small>오늘의 문장</small><h2>${quotes[q]}</h2></section><h2>${labelDay(today)}</h2><p>오늘 ${Object.keys(db.records[today]||{}).length}개의 작은 성취</p><div class="row" style="justify-content:space-between"><strong>루틴 목록</strong>${sortUI()}</div><section>${checklist(today)}</section><div class="row"><input id="new" type="text" placeholder="새 루틴 이름" onkeydown="if(event.key==='Enter')add()"><select id="mode" aria-label="기록 방식"><option value="check">완료 체크형</option><option value="timer">시간 기록형</option></select><button class="primary" onclick="add()">추가</button></div>${memo(today)}`}if(tab==='기록')h=`<section><div class="row" style="justify-content:space-between"><button onclick="move(-1)">‹</button><strong>${month}</strong><button onclick="move(1)">›</button></div><div class="calendar" style="margin-top:15px">${calendar()}</div>${legend()}</section><h2>${labelDay(selected)}</h2><section>${checklist(selected)}</section>${memo(selected)}`;if(tab==='통계')h=stats();if(tab==='설정')h=`<h2>루틴 관리</h2><section>${db.items.map(x=>`<div class="line manage"><span class="name"><i class="swatch" style="background:${color(x)}"></i>${esc(x.name)}</span><select aria-label="기록 방식" onchange="changeMode('${x.id}',this.value)" ${db.timers?.[x.id]?'disabled':''}>${[['check','완료 체크형'],['timer','시간 기록형']].map(([v,l])=>`<option value="${v}" ${mode(x)===v?'selected':''}>${l}</option>`).join('')}</select><button onclick="rename('${x.id}')">수정</button><input type="color" aria-label="루틴 색상" value="${color(x)}" onchange="setColor('${x.id}',this.value)">${x.end?'<small>숨김</small>':`<button onclick="archive('${x.id}')">숨기기</button>`}<button class="danger" onclick="removeRoutine('${x.id}')">삭제</button></div>`).join('')||'<p>등록된 루틴이 없습니다.</p>'}</section><h2>데이터 관리</h2><section><button onclick="backup()">백업 내보내기</button><p>기록은 현재 브라우저에 저장됩니다. 정기적으로 백업하세요.</p><button onclick="$('file').click()">백업 복원</button><input id="file" type="file" accept=".json" hidden onchange="restore(this.files[0])"></section>`;$('view').innerHTML=h;tick()}
 render();setInterval(tick,1000);let last=day();setInterval(()=>{if(day()!==last){last=day();render()}},15000);
 </script></html>
+
+<style>
+.calday > span:first-child {
+  display:grid;place-items:center;
+  width:25px;height:25px;
+  border:1px solid transparent;
+  border-radius:50%;
+}
+.calday.hasmemo > span:first-child {
+  border-color:#1e3a5f;
+}
+.calday small[id^="memo-"]{display:none}
+.chartbars{display:flex;gap:12px;overflow-x:auto}
+.chartcol{flex:1;min-width:48px;text-align:center;font-size:12px}
+.charttrack{height:150px;display:flex;align-items:flex-end;justify-content:center}
+.chartfill{width:65%;background:#1e3a5f;border-radius:5px 5px 0 0;position:relative}
+.chartcount{position:absolute;bottom:100%;left:0;width:100%}
+.chartname{padding-top:8px;overflow-wrap:anywhere}
+.donut{width:180px;height:180px;border-radius:50%;margin:20px auto;display:grid;place-items:center}
+.donutcenter{width:115px;height:115px;border-radius:50%;background:white;display:grid;place-content:center;text-align:center}
+</style>
+<script>
+(()=>{
+const pastels=['#ead58a','#a9cce9','#a8cbb1','#c8b5e5','#efb9aa','#a5d5d2','#e8b5ce','#b9c5d8'];
+const oldColors=[...palette];
+palette.splice(0,palette.length,...pastels);
+db.items.forEach(x=>{
+ const i=oldColors.indexOf(x.color);
+ if(i>=0)x.color=pastels[i];
+});
+save();
+
+const oldMemo=saveMemo;
+saveMemo=function(d,v){
+ oldMemo(d,v);
+ document.getElementById('memo-'+d)?.closest('button')?.classList.toggle('hasmemo',!!v.trim());
+};
+
+const oldRender=render;
+render=function(){
+ oldRender();
+ document.querySelectorAll('.calday').forEach(b=>{
+ const m=b.querySelector('small');
+ b.classList.toggle('hasmemo',!!m?.textContent);
+ });
+ if(tab==='통계')drawChart();
+};
+
+window.changeChart=function(v){
+ db.chartType=v;
+ save();
+ render();
+};
+
+function drawChart(){
+ const [s,e]=range();
+ const rows=db.items.map(x=>{
+ let n=0;
+ for(let d=date(s);day(d)<=e;d.setDate(d.getDate()+1)){
+ if(rec(day(d),x.id))n++;
+ }
+ return {name:x.name,n};
+ });
+ const total=rows.reduce((a,x)=>a+x.n,0);
+ const max=Math.max(1,...rows.map(x=>x.n));
+ const type=db.chartType||'bar';
+ const colors=['#1e3a5f','#365477','#527296','#7894b2','#a1b5cb','#c6d3e2'];
+ let h=`<h2>활동 분포</h2>
+ <div class="row">
+ <button class="${type==='bar'?'active':''}" onclick="changeChart('bar')">막대형</button>
+ <button class="${type==='donut'?'active':''}" onclick="changeChart('donut')">도넛형</button>
+ </div>`;
+ if(type==='bar'){
+ h+=`<p class="muted">활동 횟수 (회)</p><div class="chartbars" style="padding-top:20px">`;
+ rows.forEach(x=>{
+ h+=`<div class="chartcol"><div class="charttrack"><div class="chartfill" style="height:${x.n/max*100}%"><span class="chartcount">${x.n}</span></div></div><div class="chartname">${esc(x.name)}</div></div>`;
+ });
+ h+='</div>';
+ }else{
+ let p=0;
+ const stops=[];
+ rows.forEach((x,i)=>{
+ if(!x.n)return;
+ const next=p+x.n/total*100;
+ stops.push(`${colors[i%colors.length]} ${p}% ${next}%`);
+ p=next;
+ });
+ const bg=stops.length>1?'conic-gradient('+stops.join(',')+')':stops.length===1?stops[0].split(' ')[0]:'#e8edf3';
+ h+=`<div class="donut" style="background:${bg}"><div class="donutcenter"><strong class="metric">${total}</strong><small>총 활동 횟수</small></div></div>`;
+ rows.forEach((x,i)=>{
+ h+=`<div class="line"><i class="swatch" style="background:${colors[i%colors.length]}"></i><span class="name">${esc(x.name)}</span><small>${x.n}회 · ${total?Math.round(x.n/total*100):0}%</small></div>`;
+ });
+ }
+ if(!total)h+='<p>기록이 쌓이면 그래프가 표시돼요.</p>';
+ const section=document.createElement('section');
+ section.innerHTML=h;
+ const sections=$('view').querySelectorAll('section');
+ if(sections[1])sections[1].before(section);
+ else $('view').append(section);
+}
+render();
+})();
+</script>
