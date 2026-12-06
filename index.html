@@ -634,3 +634,494 @@ render();
 })();
 </script>
 
+<style>
+.cg61-group {
+  border:1px solid #e1e7ee;
+  border-radius:14px;
+  margin:10px 0;
+  overflow:hidden;
+}
+.cg61-head {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:0;
+  background:#f5f7fa;
+  color:#1e3a5f;
+  text-align:left;
+}
+.cg61-head strong {
+  flex:1;
+  overflow-wrap:anywhere;
+}
+.cg61-body {
+  padding:0 12px;
+}
+.cg61-body[hidden] {
+  display:none!important;
+}
+.cg61-progress {
+  height:4px;
+  background:#e8edf3;
+}
+.cg61-progress i {
+  display:block;
+  height:100%;
+  background:#1e3a5f;
+}
+.cg61-tools {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:12px 0;
+}
+.cg61-tools select {
+  flex:1;
+  min-width:0;
+}
+.cg61-tools button {
+  font-size:13px;
+  padding:12px 8px;
+}
+.cg61-select {
+  width:100%;
+}
+.cg61-title {
+  font-size:15px;
+  font-weight:700;
+  margin:18px 0 6px;
+}
+.cg61-record {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 0;
+  border-bottom:1px solid #eef1f5;
+}
+.cg61-record:last-child {
+  border:0;
+}
+</style>
+
+<script>
+(()=>{
+  if(window.chagokV61)return;
+  window.chagokV61=true;
+
+  function init(){
+    if(!Array.isArray(db.groups))
+      db.groups=[];
+    db.groupOpen??={};
+  }
+
+  function groupId(x){
+    return db.groups.some(g=>g.id===x.group)
+      ?x.group:'';
+  }
+
+  function options(value=''){
+    init();
+    return `<option value="">미분류</option>`+
+      db.groups.map(g=>`
+        <option value="${esc(g.id)}"
+          ${g.id===value?'selected':''}>
+          ${esc(g.name)}
+        </option>
+      `).join('');
+  }
+
+  window.cg61Create=function(){
+    init();
+    const name=prompt('상위 항목 이름');
+    if(!name?.trim())return;
+
+    if(db.groups.some(g=>g.name===name.trim())){
+      alert('이미 존재하는 상위 항목입니다.');
+      return;
+    }
+
+    const id='g'+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,7);
+
+    db.groups.push({
+      id,
+      name:name.trim()
+    });
+
+    db.groupOpen[id]=true;
+    save();
+    render();
+
+    const select=$('cg61-add-group');
+    if(select)select.value=id;
+  };
+
+  window.cg61Rename=function(id){
+    init();
+    const g=db.groups.find(x=>x.id===id);
+    if(!g)return;
+
+    const name=prompt('상위 항목 이름 수정',g.name);
+    if(!name?.trim())return;
+
+    if(db.groups.some(x=>
+      x.id!==id&&x.name===name.trim())){
+      alert('이미 존재하는 이름입니다.');
+      return;
+    }
+
+    g.name=name.trim();
+    save();
+    render();
+  };
+
+  window.cg61Delete=function(id){
+    init();
+
+    if(!confirm(
+      '상위 항목만 삭제할까요? 하위 루틴과 기존 기록은 미분류로 유지됩니다.'
+    ))return;
+
+    db.items.forEach(x=>{
+      if(x.group===id)delete x.group;
+    });
+
+    db.groups=db.groups.filter(g=>g.id!==id);
+    delete db.groupOpen[id];
+
+    save();
+    render();
+  };
+
+  window.cg61Assign=function(id,gid){
+    const x=db.items.find(x=>x.id===id);
+    if(!x)return;
+
+    x.group=gid;
+    save();
+    render();
+  };
+
+  window.cg61Toggle=function(id,button){
+    init();
+
+    const open=db.groupOpen[id]===false;
+    db.groupOpen[id]=open;
+
+    const body=button.parentElement
+      .querySelector('.cg61-body');
+
+    if(body)body.hidden=!open;
+
+    button.setAttribute(
+      'aria-expanded',String(open)
+    );
+
+    button.querySelector('.cg61-arrow')
+      .textContent=open?'⌃':'⌄';
+
+    save();
+  };
+
+  function buckets(items,includeEmpty=false){
+    init();
+
+    const groups=db.groups.map(g=>({
+      id:g.id,
+      name:g.name,
+      items:items.filter(x=>groupId(x)===g.id)
+    }));
+
+    groups.push({
+      id:'ungrouped',
+      name:'미분류',
+      items:items.filter(x=>!groupId(x))
+    });
+
+    return groups.filter(g=>
+      g.items.length||
+      (includeEmpty&&g.id!=='ungrouped')
+    );
+  }
+
+  const originalChecklist=checklist;
+
+  checklist=function(d){
+    init();
+
+    if(tab!=='오늘')
+      return originalChecklist(d);
+
+    const items=ordered(itemsFor(d));
+
+    if(!items.length&&!db.groups.length)
+      return originalChecklist(d);
+
+    const temp=document.createElement('div');
+    temp.innerHTML=originalChecklist(d);
+
+    const rows=[...temp.children];
+
+    if(items.length&&rows.length!==items.length)
+      return originalChecklist(d);
+
+    const rowMap=new Map(
+      items.map((x,i)=>[x.id,rows[i].outerHTML])
+    );
+
+    return buckets(items,d===day()).map(g=>{
+      const count=g.items.filter(
+        x=>rec(d,x.id)
+      ).length;
+
+      const percent=g.items.length
+        ?Math.round(count/g.items.length*100)
+        :0;
+
+      const open=db.groupOpen[g.id]!==false;
+
+      return `<div class="cg61-group">
+        <button class="cg61-head"
+          aria-expanded="${open}"
+          onclick="cg61Toggle('${g.id}',this)">
+
+          <strong>${esc(g.name)}</strong>
+
+          <small>${count}/${g.items.length}</small>
+
+          <span class="cg61-arrow">
+            ${open?'⌃':'⌄'}
+          </span>
+        </button>
+
+        <div class="cg61-progress">
+          <i style="width:${percent}%"></i>
+        </div>
+
+        <div class="cg61-body"
+          ${open?'':'hidden'}>
+
+          ${g.items.length
+            ?g.items.map(
+              x=>rowMap.get(x.id)
+            ).join('')
+            :'<p class="muted">하위 루틴을 추가해 보세요.</p>'}
+
+        </div>
+      </div>`;
+    }).join('');
+  };
+
+  add=function(){
+    init();
+
+    const input=$('new');
+    if(!input)return;
+
+    const name=input.value.trim();
+    if(!name)return;
+
+    const gid=$('cg61-add-group')?.value||'';
+
+    db.items.push({
+      id:Date.now().toString(36)+
+        Math.random().toString(36).slice(2,7),
+      name,
+      start:day(),
+      mode:$('mode').value,
+      color:palette[db.items.length%palette.length],
+      group:gid
+    });
+
+    db.groupOpen[gid||'ungrouped']=true;
+
+    save();
+    render();
+
+    const select=$('cg61-add-group');
+    if(select)select.value=gid;
+  };
+
+  reorder=function(id,n){
+    init();
+
+    const all=ordered(
+      db.items.filter(x=>!x.end)
+    );
+
+    const x=all.find(i=>i.id===id);
+    if(!x)return;
+
+    const same=all.filter(
+      i=>groupId(i)===groupId(x)
+    );
+
+    const i=same.findIndex(a=>a.id===id);
+    const j=i+n;
+
+    if(j<0||j>=same.length)return;
+
+    const a=all.indexOf(same[i]);
+    const b=all.indexOf(same[j]);
+
+    [all[a],all[b]]=[all[b],all[a]];
+
+    all.forEach((item,k)=>item.order=k);
+
+    db.sort='custom';
+    save();
+    render();
+  };
+
+  function recordSummary(d){
+    const items=ordered(itemsFor(d))
+      .filter(x=>!!rec(d,x.id));
+
+    if(!items.length)
+      return '<p>이날의 루틴 성취 기록이 없어요.</p>';
+
+    const total=items.reduce((sum,x)=>
+      sum+(Number(rec(d,x.id)?.minutes)||0),0);
+
+    return `<p>
+      ${items.length}개의 루틴 성취
+      · 총 ${Math.floor(total/60)}시간
+      ${total%60}분
+    </p>`+
+
+    buckets(items).map(g=>
+      `<div class="cg61-title">
+        ${esc(g.name)}
+      </div>`+
+
+      g.items.map(x=>{
+        const r=rec(d,x.id);
+        const minutes=r?.minutes;
+
+        return `<div class="cg61-record">
+
+          <i class="swatch"
+            style="background:${color(x)}"></i>
+
+          <span class="name">
+            ${esc(x.name)}
+          </span>
+
+          <small>
+            ${minutes!=null&&mode(x)!=='check'
+              ?minutes+'분':''}
+          </small>
+
+          <strong>✓</strong>
+
+        </div>`;
+      }).join('')
+    ).join('');
+  }
+
+  const previousRender=render;
+
+  render=function(){
+    init();
+    previousRender();
+
+    const view=$('view');
+    if(!view)return;
+
+    if(tab==='오늘'){
+      const input=$('new');
+
+      if(input){
+        const row=input.parentElement;
+
+        if(!row.hidden&&row.style.display!=='none'){
+          const tools=document.createElement('div');
+          tools.className='cg61-tools';
+
+          tools.innerHTML=`
+            <select id="cg61-add-group"
+              aria-label="상위 항목 선택">
+              ${options()}
+            </select>
+
+            <button onclick="cg61Create()">
+              + 상위 항목
+            </button>`;
+
+          row.before(tools);
+        }
+      }
+    }
+
+    if(tab==='기록'){
+      const heading=view.querySelector(':scope > h2');
+      const list=heading?.nextElementSibling;
+
+      if(list&&list.tagName==='SECTION'){
+        list.innerHTML=recordSummary(selected);
+      }
+    }
+
+    if(tab==='설정'){
+      const heading=view.querySelector(':scope > h2');
+      const section=document.createElement('section');
+
+      section.innerHTML=`
+        <h2>상위 항목 관리</h2>
+
+        ${db.groups.map(g=>`
+          <div class="line">
+            <span class="name">
+              ${esc(g.name)}
+            </span>
+
+            <button onclick="cg61Rename('${g.id}')">
+              수정
+            </button>
+
+            <button class="danger"
+              onclick="cg61Delete('${g.id}')">
+              삭제
+            </button>
+          </div>
+        `).join('')}
+
+        <button class="primary"
+          onclick="cg61Create()">
+          + 상위 항목 추가
+        </button>`;
+
+      if(heading)heading.before(section);
+
+      view.querySelectorAll('.manage')
+        .forEach((row,i)=>{
+          const x=db.items[i];
+          if(!x)return;
+
+          const select=document.createElement('select');
+
+          select.className='cg61-select';
+          select.setAttribute(
+            'aria-label','상위 항목'
+          );
+
+          select.innerHTML=options(groupId(x));
+
+          select.onchange=()=>
+            cg61Assign(x.id,select.value);
+
+          row.appendChild(select);
+        });
+    }
+  };
+
+  init();
+  save();
+  render();
+})();
+</script>
+
+
