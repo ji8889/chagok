@@ -1124,4 +1124,604 @@ render();
 })();
 </script>
 
+<style>
+/* 할 일 입력창 한 줄 배치 */
+.cg6-form {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 100px 44px;
+  gap:6px;
+  align-items:center;
+}
+
+.cg6-form input,
+.cg6-form select,
+.cg6-form button {
+  height:44px;
+  padding:8px;
+  font-size:14px;
+  margin:0;
+  min-width:0;
+}
+
+.cg6-form .cg6-custom {
+  grid-column:1/-1;
+  width:100%;
+}
+
+/* 네이비 추가 버튼 */
+.cg6-form .cg6-plus {
+  background:#1e3a5f;
+  color:white;
+  font-size:26px;
+  padding:0;
+  line-height:1;
+  border-color:#1e3a5f;
+}
+
+/* 할 일 길게 누르기 */
+.cg6-task[data-task-id] {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  touch-action:pan-y;
+}
+
+.cg6-task[data-task-id]:focus-visible {
+  outline:2px solid #1e3a5f;
+  outline-offset:2px;
+}
+
+/* 활동별 성취 더보기 */
+.cg7-more {
+  width:100%;
+  margin:4px 0 8px;
+  font-size:14px;
+}
+
+/* 오늘의 문장 저자 */
+.cg7-author {
+  display:block;
+  text-align:right;
+  margin-top:10px;
+}
+
+/* 할 일 수정 및 삭제 메뉴 */
+.cg7-menu {
+  border:1px solid #e1e7ee;
+  border-radius:18px;
+  color:#1e3a5f;
+  background:white;
+  padding:18px;
+  width:min(360px,calc(100% - 32px));
+  max-width:100%;
+  box-shadow:0 12px 48px #0002;
+}
+
+.cg7-menu::backdrop {
+  background:#0005;
+}
+
+.cg7-menu button {
+  display:block;
+  width:100%;
+  margin-top:8px;
+  text-align:center;
+}
+
+.cg7-menu strong {
+  display:block;
+  overflow-wrap:anywhere;
+  margin-bottom:14px;
+}
+</style>
+
+<script>
+(()=>{
+  'use strict';
+
+  if(window.chagokV7)return;
+  window.chagokV7=true;
+
+  /* 오늘의 문장 17개 */
+
+  const newQuotes=[
+    [
+      '강력한 이유는 강력한 행동을 낳는다.',
+      'William Shakespeare'
+    ],
+    [
+      '기회를 찾아야 기회를 만든다.',
+      'Patty Hansen'
+    ],
+    [
+      '덜 약속하고 더 해주어라',
+      'Tom Peters'
+    ],
+    [
+      '미래의 가장 좋은 점은 한 번에 하루씩 온다는 것이다.',
+      'Abraham Lincoln'
+    ],
+    [
+      '과거를 기억 못하는 이들은 과거를 반복하기 마련이다.',
+      'George Santayana'
+    ],
+    [
+      '웃음은 마음의 조깅이다.',
+      'Norman Cousins'
+    ],
+    [
+      '희망차게 여행하는 것이 목적지에 도착하는 것보다 좋다.',
+      'Robert Louis Stevenson'
+    ],
+    [
+      '계산된 위험은 감수하라. 이는 단순히 무모한 것과는 완전히 다른 것이다.',
+      'George S. Patton'
+    ],
+    [
+      '가장 큰 위험은 위험없는 삶이다.',
+      'Stephen Covey'
+    ],
+    [
+      '스스로를 존경하면 다른 사람도 당신을 존경할 것이다.',
+      '孔子'
+    ],
+    [
+      '다른 누군가가 되어서 사랑받기보다는 있는 그대로의 나로서 미움받는 것이 낫다.',
+      'Kurt Cobain'
+    ],
+    [
+      '모든 사람과 똑같이 되는 것, 한 사람에게 일어날 수 있는 가장 끔찍한 일, 완전한 불운입니다.',
+      'Alain de Botton'
+    ],
+    [
+      '타인의 생각을 신경 쓰면, 언제나 그들의 노예가 된다.',
+      '老子'
+    ],
+    [
+      '큰 꿈을 꾸고 감히 실패하라.',
+      'Norman Vaughan'
+    ],
+    [
+      '행복은 우리 자신에게 달려 있다.',
+      'Ἀριστοτέλης'
+    ],
+    [
+      '사랑할 수 있는 능력이 있다면 먼저 자신을 사랑하라.',
+      'Charles Bukowski'
+    ],
+    [
+      '성장은 우리 자신의 약점을 받아들이기 시작할 때 시작됩니다.',
+      'Jean Vanier'
+    ]
+  ];
+
+  /* 기존 문장 목록 교체 */
+  quotes.splice(
+    0,
+    quotes.length,
+    ...newQuotes.map(q=>q[0])
+  );
+
+  let expanded=false;
+  let lastRange='';
+  let lastTab='';
+
+  /* 오늘의 문장 저자 표시 */
+
+  function quoteUI(){
+    const box=$('view').querySelector('.quote');
+    if(!box)return;
+
+    const [y,m,d]=day().split('-').map(Number);
+
+    const index=Math.floor(
+      Date.UTC(y,m-1,d)/86400000
+    )%newQuotes.length;
+
+    const author=document.createElement('small');
+
+    author.className='cg7-author';
+    author.textContent='– '+newQuotes[index][1];
+
+    box.append(author);
+  }
+
+  /* 활동 분포 및 활동별 성취 정렬 */
+
+  function statsUI(){
+    const view=$('view');
+
+    const scope=period+'|'+range().join('|');
+
+    if(scope!==lastRange||lastTab!=='통계'){
+      expanded=false;
+      lastRange=scope;
+    }
+
+    /* 막대그래프 횟수 내림차순 */
+
+    const bars=view.querySelector('.chartbars');
+
+    if(bars){
+      const cols=[
+        ...bars.querySelectorAll('.chartcol')
+      ];
+
+      const count=el=>
+        Number(
+          el.querySelector('.chartcount')?.textContent
+        )||0;
+
+      cols.sort((a,b)=>count(b)-count(a));
+
+      cols.forEach(el=>bars.append(el));
+    }
+
+    /* 활동별 성취 횟수 내림차순 */
+
+    const section=[
+      ...view.querySelectorAll('section')
+    ].find(el=>
+      el.querySelector('h2')?.textContent==='활동별 성취'
+    );
+
+    if(!section)return;
+
+    const rows=[
+      ...section.children
+    ].filter(el=>
+      el.tagName==='DIV'&&el.querySelector('.bar')
+    );
+
+    const count=el=>
+      Number(
+        el.querySelector('.row span')
+          ?.textContent.split('/')[0]
+      )||0;
+
+    const note=section.querySelector('p.muted');
+
+    rows.sort((a,b)=>count(b)-count(a));
+
+    /* 상위 5개만 기본 표시 */
+
+    rows.forEach((el,i)=>{
+      section.insertBefore(el,note);
+      el.hidden=!expanded&&i>=5;
+    });
+
+    /* 6개 이상일 때 더보기 버튼 */
+
+    if(rows.length>5){
+      const button=document.createElement('button');
+
+      button.type='button';
+      button.className='cg7-more';
+
+      function update(){
+        rows.forEach((el,i)=>{
+          el.hidden=!expanded&&i>=5;
+        });
+
+        button.textContent=expanded
+          ?'접기 ▲'
+          :`더보기 (${rows.length-5}개) ▼`;
+
+        button.setAttribute(
+          'aria-expanded',
+          String(expanded)
+        );
+      }
+
+      button.onclick=()=>{
+        expanded=!expanded;
+        update();
+      };
+
+      update();
+
+      section.insertBefore(button,note);
+    }
+  }
+
+  /* 할 일 관리 메뉴 */
+
+  let menu=null;
+
+  function openMenu(id,source){
+    const t=db.todos.find(x=>x.id===id);
+
+    if(!t)return;
+    if(menu?.open)return;
+
+    menu=document.createElement('dialog');
+
+    menu.className='cg7-menu';
+
+    menu.setAttribute(
+      'aria-label',
+      '할 일 관리'
+    );
+
+    const title=document.createElement('strong');
+
+    title.textContent=t.name;
+    menu.append(title);
+
+    function addButton(label,action,cls=''){
+      const b=document.createElement('button');
+
+      b.type='button';
+      b.textContent=label;
+      b.className=cls;
+
+      b.onclick=()=>{
+        menu.close();
+        if(action)action();
+      };
+
+      menu.append(b);
+    }
+
+    addButton(
+      '할 일 수정',
+      ()=>cg6Edit(id)
+    );
+
+    addButton(
+      '할 일 삭제',
+      ()=>cg6Delete(id),
+      'danger'
+    );
+
+    addButton('취소',null);
+
+    const dialog=menu;
+
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+
+      if(menu===dialog)menu=null;
+
+      if(source?.isConnected){
+        source.focus({
+          preventScroll:true
+        });
+      }
+    },{once:true});
+
+    /* 메뉴 바깥을 누르면 닫기 */
+
+    dialog.addEventListener('click',e=>{
+      if(e.target!==dialog)return;
+
+      const r=dialog.getBoundingClientRect();
+
+      if(
+        e.clientX<r.left||
+        e.clientX>r.right||
+        e.clientY<r.top||
+        e.clientY>r.bottom
+      ){
+        dialog.close();
+      }
+    });
+
+    document.body.append(dialog);
+
+    dialog.showModal();
+  }
+
+  /* 할 일 길게 누르기 감지 */
+
+  function bindTask(row,id){
+    row.dataset.taskId=id;
+    row.tabIndex=0;
+
+    row.setAttribute(
+      'aria-label',
+      '길게 누르거나 Enter 키로 할 일 관리'
+    );
+
+    let timer=null;
+    let startX=0;
+    let startY=0;
+    let held=false;
+    let pointer=null;
+
+    function cancel(){
+      clearTimeout(timer);
+      timer=null;
+      pointer=null;
+    }
+
+    row.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+
+      if(e.target.closest('input,button,select')){
+        return;
+      }
+
+      cancel();
+
+      held=false;
+      pointer=e.pointerId;
+      startX=e.clientX;
+      startY=e.clientY;
+
+      timer=setTimeout(()=>{
+        held=true;
+
+        cancel();
+
+        openMenu(id,row);
+      },550);
+    });
+
+    /* 스크롤 중에는 메뉴가 열리지 않도록 */
+
+    row.addEventListener('pointermove',e=>{
+      if(pointer!==e.pointerId)return;
+
+      const distance=Math.hypot(
+        e.clientX-startX,
+        e.clientY-startY
+      );
+
+      if(distance>10)cancel();
+    });
+
+    [
+      'pointerup',
+      'pointercancel',
+      'pointerleave',
+      'lostpointercapture'
+    ].forEach(name=>{
+      row.addEventListener(name,cancel);
+    });
+
+    /* PC 마우스 우클릭 지원 */
+
+    row.addEventListener('contextmenu',e=>{
+      if(e.target.closest('input'))return;
+
+      e.preventDefault();
+
+      cancel();
+
+      held=true;
+
+      openMenu(id,row);
+    });
+
+    row.addEventListener('click',e=>{
+      if(held&&!e.target.closest('input')){
+        e.preventDefault();
+        e.stopPropagation();
+        held=false;
+      }
+    },true);
+
+    /* 키보드 접근 지원 */
+
+    row.addEventListener('keydown',e=>{
+      if(e.target!==row)return;
+
+      if(
+        e.key==='Enter'||
+        e.key===' '||
+        (e.shiftKey&&e.key==='F10')
+      ){
+        e.preventDefault();
+
+        openMenu(id,row);
+      }
+    });
+  }
+
+  /* To Do List 디자인 변경 */
+
+  function todoUI(){
+    const panel=$('view')
+      .querySelector('.cg6-panel');
+
+    if(!panel)return;
+
+    const form=panel.querySelector('.cg6-form');
+
+    if(form){
+
+      /* 기존 실천 기간 제목 제거 */
+
+      const label=form.querySelector('label');
+
+      if(label)label.remove();
+
+      /* 기간 선택창은 그대로 유지 */
+
+      const select=$('cg6-period');
+
+      select.setAttribute(
+        'aria-label',
+        '실천 기간'
+      );
+
+      /* 직접 설정 시 아래에 입력창 표시 */
+
+      const custom=$('cg6-custom');
+
+      custom.classList.add('cg6-custom');
+
+      custom.setAttribute(
+        'aria-label',
+        '실천 기간 직접 입력 (일)'
+      );
+
+      /* 추가 버튼을 네이비 + 버튼으로 변경 */
+
+      const button=form.querySelector('button');
+
+      button.textContent='+';
+
+      button.classList.add('cg6-plus');
+
+      button.setAttribute(
+        'aria-label',
+        '할 일 추가'
+      );
+
+      button.title='할 일 추가';
+
+      form.insertBefore(button,custom);
+    }
+
+    /* 기존 수정 삭제 버튼 제거 */
+
+    panel.querySelectorAll('.cg6-task')
+      .forEach(row=>{
+
+        const actions=row.querySelector(
+          '.cg6-actions'
+        );
+
+        if(!actions)return;
+
+        const match=actions
+          .querySelector('button')
+          ?.getAttribute('onclick')
+          ?.match(/cg6Edit\('([^']+)'\)/);
+
+        if(!match)return;
+
+        actions.remove();
+
+        bindTask(row,match[1]);
+      });
+  }
+
+  /* 기존 기능 유지 및 업데이트 적용 */
+
+  const previousRender=render;
+
+  render=function(){
+
+    previousRender();
+
+    if(tab==='오늘'){
+      quoteUI();
+      todoUI();
+    }
+
+    if(tab==='통계'){
+      statsUI();
+    }
+
+    lastTab=tab;
+  };
+
+  render();
+
+})();
+</script>
+
 
