@@ -199,3 +199,438 @@ render();
 })();
 </script>
 
+<style>
+.cg6-panel {
+  border:1px solid #e1e7ee;
+  border-radius:14px;
+  margin:18px 0;
+  overflow:hidden;
+}
+.cg6-header {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:0;
+  background:#f5f7fa;
+  color:#1e3a5f;
+  text-align:left;
+}
+.cg6-header strong {
+  flex:1;
+  font-size:17px;
+}
+.cg6-content {
+  padding:12px;
+}
+.cg6-content[hidden] {
+  display:none!important;
+}
+.cg6-task {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #eef1f5;
+}
+.cg6-task-info {
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.cg6-task-info small {
+  display:block;
+  margin-top:4px;
+  color:#8796ad;
+  font-size:12px;
+}
+.cg6-done {
+  text-decoration:line-through;
+  opacity:.5;
+}
+.cg6-actions {
+  display:flex;
+  gap:4px;
+}
+.cg6-actions button {
+  font-size:11px;
+  padding:5px 7px;
+}
+.cg6-form {
+  margin-top:15px;
+  display:grid;
+  gap:9px;
+}
+.cg6-form input,
+.cg6-form select {
+  width:100%;
+  min-width:0;
+}
+.cg6-form label {
+  font-size:12px;
+  color:#71839a;
+}
+.cg6-form button {
+  width:100%;
+}
+.cg6-progress {
+  height:4px;
+  background:#e8edf3;
+}
+.cg6-progress i {
+  display:block;
+  height:100%;
+  background:#1e3a5f;
+}
+.cg6-empty {
+  font-size:13px;
+  color:#8796ad;
+  padding:8px 0;
+}
+.cg6-record-title {
+  font-size:15px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+</style>
+
+<script>
+(()=>{
+  if(window.chagokV6)return;
+  window.chagokV6=true;
+
+  function init(){
+    if(!Array.isArray(db.todos))db.todos=[];
+    if(typeof db.todoOpen!=='boolean')
+      db.todoOpen=true;
+  }
+
+  function plusDays(d,n){
+    const t=date(d);
+    t.setDate(t.getDate()+n);
+    return day(t);
+  }
+
+  function daysLeft(end,d){
+    return Math.round(
+      (date(end)-date(d))/86400000
+    )+1;
+  }
+
+  function visibleTasks(d){
+    init();
+    return db.todos.filter(t=>{
+      if(t.start>d)return false;
+      if(t.done===d)return true;
+      if(t.done&&t.done<d)return false;
+      return d<=t.end;
+    });
+  }
+
+  function periodLabel(t,d){
+    if(t.done===d)return '완료';
+    const left=daysLeft(t.end,d);
+    if(left<=1)return '오늘까지';
+    const end=date(t.end);
+    return `${end.getMonth()+1}월 ${end.getDate()}일까지 · ${left}일 남음`;
+  }
+
+  function viewedDate(){
+    const headings=[
+      ...$('view').querySelectorAll('h2')
+    ];
+    for(const h of headings){
+      const match=h.textContent.match(
+        /\d{4}-\d{2}-\d{2}/
+      );
+      if(match)return match[0];
+    }
+    return day();
+  }
+
+  window.cg6Period=function(value){
+    const custom=$('cg6-custom');
+    if(custom){
+      custom.hidden=value!=='custom';
+      custom.style.display=
+        value==='custom'?'':'none';
+    }
+  };
+
+  window.cg6Add=function(){
+    init();
+    const input=$('cg6-name');
+    const name=input?.value.trim();
+    if(!name)return;
+
+    const value=$('cg6-period').value;
+    const days=value==='custom'
+      ?Number($('cg6-custom').value)
+      :Number(value);
+
+    if(!Number.isInteger(days)||
+       days<1||days>365){
+      alert('실천 기간을 1~365일 사이로 입력하세요.');
+      return;
+    }
+
+    db.todos.push({
+      id:'t'+Date.now().toString(36)+
+        Math.random().toString(36).slice(2,7),
+      name,
+      start:day(),
+      end:plusDays(day(),days-1),
+      days,
+      done:null
+    });
+
+    db.todoOpen=true;
+    save();
+    render();
+  };
+
+  window.cg6Check=function(id,checked){
+    init();
+    const t=db.todos.find(x=>x.id===id);
+    if(!t)return;
+
+    const d=day();
+    if(checked){
+      if(t.start>d||t.end<d)return;
+      t.done=d;
+    }else if(t.done===d){
+      t.done=null;
+    }
+
+    save();
+    render();
+  };
+
+  window.cg6Edit=function(id){
+    init();
+    const t=db.todos.find(x=>x.id===id);
+    if(!t)return;
+
+    const name=prompt('할 일 이름 수정',t.name);
+    if(!name?.trim())return;
+
+    const value=prompt(
+      '실천 기간 수정 (등록일부터 총 며칠)',
+      String(t.days||1)
+    );
+    if(value===null)return;
+
+    const days=Number(value);
+    if(!Number.isInteger(days)||
+       days<1||days>365){
+      alert('1~365일 사이로 입력하세요.');
+      return;
+    }
+
+    t.name=name.trim();
+    t.days=days;
+    t.end=plusDays(t.start,days-1);
+
+    save();
+    render();
+  };
+
+  window.cg6Delete=function(id){
+    init();
+    if(!confirm(
+      '이 할 일과 관련 완료 기록을 삭제할까요?'
+    ))return;
+
+    db.todos=db.todos.filter(x=>x.id!==id);
+    save();
+    render();
+  };
+
+  window.cg6Toggle=function(){
+    init();
+    db.todoOpen=!db.todoOpen;
+
+    const body=$('cg6-content');
+    const arrow=$('cg6-arrow');
+    const header=$('cg6-header');
+
+    if(body)body.hidden=!db.todoOpen;
+    if(arrow)arrow.textContent=
+      db.todoOpen?'⌃':'⌄';
+
+    if(header)header.setAttribute(
+      'aria-expanded',String(db.todoOpen)
+    );
+
+    save();
+  };
+
+  function taskRow(t,d,editable){
+    const done=t.done===d;
+
+    return `<div class="cg6-task">
+      <input type="checkbox"
+        aria-label="${esc(t.name)} 완료"
+        ${done?'checked':''}
+        ${editable?'':'disabled'}
+        onchange="cg6Check('${t.id}',this.checked)">
+
+      <div class="cg6-task-info">
+        <span class="${done?'cg6-done':''}">
+          ${esc(t.name)}
+        </span>
+        <small>${periodLabel(t,d)}</small>
+      </div>
+
+      ${editable?`
+        <div class="cg6-actions">
+          <button onclick="cg6Edit('${t.id}')">
+            수정
+          </button>
+          <button class="danger"
+            onclick="cg6Delete('${t.id}')">
+            삭제
+          </button>
+        </div>
+      `:''}
+    </div>`;
+  }
+
+  function todoPanel(d){
+    const tasks=visibleTasks(d);
+    const done=tasks.filter(t=>t.done===d).length;
+    const percent=tasks.length
+      ?Math.round(done/tasks.length*100):0;
+
+    const editable=d===day();
+
+    return `<div class="cg6-panel">
+      <button class="cg6-header"
+        id="cg6-header"
+        aria-expanded="${db.todoOpen}"
+        onclick="cg6Toggle()">
+        <strong>To Do List</strong>
+        <small>${done}/${tasks.length} 완료</small>
+        <span id="cg6-arrow">
+          ${db.todoOpen?'⌃':'⌄'}
+        </span>
+      </button>
+
+      <div class="cg6-progress">
+        <i style="width:${percent}%"></i>
+      </div>
+
+      <div class="cg6-content"
+        id="cg6-content"
+        ${db.todoOpen?'':'hidden'}>
+
+        ${tasks.length
+          ?tasks.map(t=>taskRow(t,d,editable)).join('')
+          :'<div class="cg6-empty">등록된 할 일이 없어요.</div>'}
+
+        ${editable?`
+          <div class="cg6-form">
+            <input id="cg6-name"
+              type="text"
+              placeholder="새로운 할 일"
+              onkeydown="if(event.key==='Enter')cg6Add()">
+
+            <label for="cg6-period">
+              실천 기간
+            </label>
+
+            <select id="cg6-period"
+              onchange="cg6Period(this.value)">
+              <option value="1">오늘만</option>
+              <option value="3">3일</option>
+              <option value="7">7일</option>
+              <option value="custom">직접 설정</option>
+            </select>
+
+            <input id="cg6-custom"
+              type="number"
+              min="1"
+              max="365"
+              step="1"
+              placeholder="실천 기간 (일)"
+              hidden
+              style="display:none">
+
+            <button class="primary"
+              onclick="cg6Add()">
+              할 일 추가
+            </button>
+          </div>
+        `:''}
+      </div>
+    </div>`;
+  }
+
+  function todoRecord(d){
+    init();
+    const tasks=db.todos.filter(t=>t.done===d);
+
+    return `<section>
+      <div class="cg6-record-title">
+        To Do List · ${tasks.length}개 완료
+      </div>
+
+      ${tasks.length
+        ?tasks.map(t=>`
+          <div class="cg6-task">
+            <span style="color:#1e3a5f">✓</span>
+            <div class="cg6-task-info">
+              ${esc(t.name)}
+            </div>
+            <small>완료</small>
+          </div>
+        `).join('')
+        :'<div class="cg6-empty">완료한 할 일이 없어요.</div>'}
+    </section>`;
+  }
+
+  const previousRender=render;
+
+  render=function(){
+    init();
+    previousRender();
+
+    const view=$('view');
+    if(!view)return;
+
+    if(tab==='오늘'){
+      const title=[...view.querySelectorAll('strong')]
+        .find(el=>el.textContent.trim()==='루틴 목록');
+
+      if(title){
+        const row=title.closest('.row')||
+          title.parentElement;
+
+        row.insertAdjacentHTML(
+          'beforebegin',
+          todoPanel(viewedDate())
+        );
+      }
+    }
+
+    if(tab==='기록'){
+      const heading=view.querySelector(':scope > h2');
+      const list=heading?.nextElementSibling;
+
+      if(list&&list.tagName==='SECTION'){
+        list.insertAdjacentHTML(
+          'afterend',
+          todoRecord(selected)
+        );
+      }
+    }
+  };
+
+  init();
+  save();
+  render();
+})();
+</script>
+
