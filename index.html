@@ -2171,4 +2171,238 @@ render();
 
 })();
 </script>
+<style>
+/* 루틴 추가 버튼 디자인 */
+.cg72-plus {
+  width:44px;
+  min-width:44px;
+  height:44px;
+  padding:0!important;
+  background:#1e3a5f!important;
+  color:#ffffff!important;
+  border:1px solid #1e3a5f;
+  border-radius:12px;
+  font-size:26px;
+  line-height:1;
+  flex-shrink:0;
+}
 
+/* 루틴 추가 입력창 한 줄 배치 */
+.cg72-add-row {
+  display:flex;
+  flex-wrap:nowrap!important;
+  align-items:center;
+  gap:6px;
+}
+
+.cg72-add-row input {
+  flex:1;
+  min-width:0;
+  height:44px;
+  font-size:14px;
+  padding:8px;
+}
+
+.cg72-add-row select {
+  min-width:0;
+  max-width:42%;
+  height:44px;
+  padding:8px;
+  font-size:14px;
+}
+</style>
+
+<script>
+(()=>{
+  'use strict';
+
+  if(window.chagokV72)return;
+  window.chagokV72=true;
+
+  /* To Do List 완료 항목 맨 아래로 */
+
+  function sortTodos(){
+
+    const panel=$('view')
+      .querySelector('.cg6-panel');
+
+    if(!panel)return;
+
+    const content=panel.querySelector(
+      '.cg6-content'
+    );
+
+    if(!content)return;
+
+    const rows=[
+      ...content.querySelectorAll('.cg6-task')
+    ];
+
+    const form=content.querySelector(
+      '.cg6-form'
+    );
+
+    if(!form)return;
+
+    const incomplete=[];
+    const complete=[];
+
+    rows.forEach(row=>{
+
+      const checked=row.querySelector(
+        'input[type="checkbox"]'
+      )?.checked;
+
+      if(checked){
+        complete.push(row);
+      }else{
+        incomplete.push(row);
+      }
+
+    });
+
+    [
+      ...incomplete,
+      ...complete
+    ].forEach(row=>{
+      content.insertBefore(row,form);
+    });
+
+  }
+
+  /* 현재 오늘 페이지에서 보는 날짜 */
+
+  function isActualToday(){
+
+    const headings=[
+      ...$('view').querySelectorAll('h2')
+    ];
+
+    const heading=headings.find(el=>
+      /\d{4}-\d{2}-\d{2}/.test(
+        el.textContent
+      )
+    );
+
+    if(!heading)return false;
+
+    const displayedDate=heading.textContent
+      .match(/\d{4}-\d{2}-\d{2}/)?.[0];
+
+    return displayedDate===day();
+
+  }
+
+  /* 완료된 루틴을 해당 상위 항목 맨 위로 */
+
+  function sortCompletedRoutines(){
+
+    if(!isActualToday())return;
+
+    const groups=[
+      ...$('view').querySelectorAll(
+        '.cg61-body'
+      )
+    ];
+
+    groups.forEach(group=>{
+
+      const rows=[
+        ...group.children
+      ].filter(el=>
+        el.classList.contains('line')&&
+        el.querySelector(
+          'input[type="checkbox"]'
+        )
+      );
+
+      const complete=[];
+      const incomplete=[];
+
+      rows.forEach(row=>{
+
+        const checked=row.querySelector(
+          'input[type="checkbox"]'
+        )?.checked;
+
+        if(checked){
+          complete.push(row);
+        }else{
+          incomplete.push(row);
+        }
+
+      });
+
+      /* 기존 설정 정렬 순서 유지 */
+
+      [
+        ...complete,
+        ...incomplete
+      ].forEach(row=>{
+        group.appendChild(row);
+      });
+
+    });
+
+  }
+
+  /* 루틴 추가 버튼 + 디자인 */
+
+  function routineAddButton(){
+
+    const input=$('new');
+
+    if(!input)return;
+
+    const row=input.parentElement;
+
+    if(row.hidden||
+       row.style.display==='none')return;
+
+    const button=row.querySelector(
+      'button[onclick="add()"]'
+    );
+
+    if(!button)return;
+
+    row.classList.add('cg72-add-row');
+
+    button.textContent='+';
+
+    button.classList.add(
+      'cg72-plus'
+    );
+
+    button.setAttribute(
+      'aria-label',
+      '루틴 추가'
+    );
+
+    button.title='루틴 추가';
+
+  }
+
+  /* 기존 기능 유지 */
+
+  const previousRender=render;
+
+  render=function(){
+
+    previousRender();
+
+    if(tab==='오늘'){
+
+      sortTodos();
+
+      sortCompletedRoutines();
+
+      routineAddButton();
+
+    }
+
+  };
+
+  render();
+
+})();
+</script>
