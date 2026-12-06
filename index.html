@@ -1723,5 +1723,452 @@ render();
 
 })();
 </script>
+<style>
+/* 상위 항목 정렬 */
+.cg71-sort {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:12px 0;
+}
 
+.cg71-sort label {
+  font-size:14px;
+}
+
+.cg71-sort select {
+  padding:9px 12px;
+  font-size:14px;
+}
+
+.cg71-group-row {
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.cg71-group-row button {
+  padding:8px 10px;
+  font-size:13px;
+}
+
+.cg71-order {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.cg71-order button {
+  min-width:32px;
+  padding:8px;
+}
+
+.cg71-order button:disabled {
+  opacity:.25;
+  cursor:default;
+}
+
+/* 루틴 관리 더보기 */
+.cg71-more {
+  display:block;
+  width:100%;
+  margin-top:12px;
+  padding:11px;
+  font-size:14px;
+  color:#1e3a5f;
+  background:#f5f7fa;
+  border:1px solid #e1e7ee;
+  border-radius:12px;
+}
+
+.cg71-routine-hidden {
+  display:none!important;
+}
+</style>
+
+<script>
+(()=>{
+  'use strict';
+
+  if(window.chagokV71)return;
+  window.chagokV71=true;
+
+  let routineExpanded=false;
+  let previousTab='';
+
+  /* 기본 데이터 설정 */
+
+  function init(){
+    if(!Array.isArray(db.groups)){
+      db.groups=[];
+    }
+
+    if(!['added','name','custom']
+      .includes(db.groupSort)){
+      db.groupSort='added';
+    }
+
+    db.groups.forEach((g,i)=>{
+      if(!Number.isFinite(g.addedOrder)){
+        g.addedOrder=i;
+      }
+
+      if(!Number.isFinite(g.order)){
+        g.order=i;
+      }
+    });
+  }
+
+  /* 상위 항목 정렬 */
+
+  function sortGroups(){
+    init();
+
+    if(db.groupSort==='name'){
+      db.groups.sort((a,b)=>
+        a.name.localeCompare(b.name,'ko')||
+        a.addedOrder-b.addedOrder
+      );
+    }
+
+    else if(db.groupSort==='custom'){
+      db.groups.sort((a,b)=>
+        a.order-b.order||
+        a.addedOrder-b.addedOrder
+      );
+    }
+
+    else{
+      db.groups.sort((a,b)=>
+        a.addedOrder-b.addedOrder
+      );
+    }
+  }
+
+  /* 정렬 방식 변경 */
+
+  window.cg71ChangeSort=function(value){
+
+    init();
+
+    if(!['added','name','custom']
+      .includes(value))return;
+
+    if(value==='custom'&&
+       db.groupSort!=='custom'){
+
+      db.groups.forEach((g,i)=>{
+        g.order=i;
+      });
+    }
+
+    db.groupSort=value;
+
+    sortGroups();
+    save();
+    render();
+  };
+
+  /* 상위 항목 직접 순서 변경 */
+
+  window.cg71MoveGroup=function(id,n){
+
+    init();
+    sortGroups();
+
+    const index=db.groups.findIndex(
+      g=>g.id===id
+    );
+
+    if(index<0)return;
+
+    const next=index+n;
+
+    if(next<0||
+       next>=db.groups.length)return;
+
+    [
+      db.groups[index],
+      db.groups[next]
+    ]=[
+      db.groups[next],
+      db.groups[index]
+    ];
+
+    db.groups.forEach((g,i)=>{
+      g.order=i;
+    });
+
+    db.groupSort='custom';
+
+    save();
+    render();
+  };
+
+  /* 상위 항목 추가 시 등록 순서 유지 */
+
+  const originalCreate=cg61Create;
+
+  window.cg61Create=function(){
+
+    init();
+
+    const before=new Set(
+      db.groups.map(g=>g.id)
+    );
+
+    const maxAdded=Math.max(
+      -1,
+      ...db.groups.map(g=>g.addedOrder)
+    );
+
+    const maxOrder=Math.max(
+      -1,
+      ...db.groups.map(g=>g.order)
+    );
+
+    originalCreate();
+
+    let added=0;
+
+    db.groups.forEach(g=>{
+      if(!before.has(g.id)){
+        added++;
+        g.addedOrder=maxAdded+added;
+        g.order=maxOrder+added;
+      }
+    });
+
+    if(added){
+      const selectedGroup=
+        $('cg61-add-group')?.value;
+
+      sortGroups();
+      save();
+      render();
+
+      const select=$('cg61-add-group');
+
+      if(select&&selectedGroup){
+        select.value=selectedGroup;
+      }
+    }
+  };
+
+  /* 설정 페이지 상위 항목 관리 */
+
+  function groupSettings(){
+
+    const view=$('view');
+
+    const section=[
+      ...view.querySelectorAll('section')
+    ].find(el=>
+      el.querySelector('h2')
+        ?.textContent.trim()
+        ==='상위 항목 관리'
+    );
+
+    if(!section)return;
+
+    const heading=section.querySelector('h2');
+
+    const sortRow=document.createElement('div');
+
+    sortRow.className='cg71-sort';
+
+    sortRow.innerHTML=`
+      <label for="cg71-group-sort">
+        상위 항목 정렬
+      </label>
+
+      <select id="cg71-group-sort"
+        onchange="cg71ChangeSort(this.value)">
+
+        <option value="added"
+          ${db.groupSort==='added'
+            ?'selected':''}>
+          추가순
+        </option>
+
+        <option value="name"
+          ${db.groupSort==='name'
+            ?'selected':''}>
+          가나다순
+        </option>
+
+        <option value="custom"
+          ${db.groupSort==='custom'
+            ?'selected':''}>
+          직접 지정
+        </option>
+
+      </select>
+    `;
+
+    heading.after(sortRow);
+
+    const rows=[
+      ...section.querySelectorAll('.line')
+    ];
+
+    rows.forEach((row,i)=>{
+
+      const g=db.groups[i];
+
+      if(!g)return;
+
+      row.classList.add('cg71-group-row');
+
+      /* 직접 지정일 때만 화살표 표시 */
+
+      if(db.groupSort!=='custom')return;
+
+      const controls=
+        document.createElement('div');
+
+      controls.className='cg71-order';
+
+      const up=document.createElement('button');
+
+      up.type='button';
+      up.textContent='↑';
+      up.disabled=i===0;
+
+      up.setAttribute(
+        'aria-label',
+        g.name+' 위로 이동'
+      );
+
+      up.onclick=()=>{
+        cg71MoveGroup(g.id,-1);
+      };
+
+      const down=
+        document.createElement('button');
+
+      down.type='button';
+      down.textContent='↓';
+
+      down.disabled=
+        i===db.groups.length-1;
+
+      down.setAttribute(
+        'aria-label',
+        g.name+' 아래로 이동'
+      );
+
+      down.onclick=()=>{
+        cg71MoveGroup(g.id,1);
+      };
+
+      controls.append(up,down);
+
+      const name=row.querySelector('.name');
+
+      if(name){
+        name.after(controls);
+      }
+    });
+  }
+
+  /* 루틴 관리 상위 5개 표시 */
+
+  function routineSettings(){
+
+    const view=$('view');
+
+    const heading=[
+      ...view.querySelectorAll('h2')
+    ].find(el=>
+      el.textContent.trim()==='루틴 관리'
+    );
+
+    if(!heading)return;
+
+    const section=heading.nextElementSibling;
+
+    if(!section||
+       section.tagName!=='SECTION')return;
+
+    const rows=[
+      ...section.querySelectorAll('.manage')
+    ];
+
+    if(rows.length<=5)return;
+
+    const button=
+      document.createElement('button');
+
+    button.type='button';
+    button.className='cg71-more';
+
+    function update(){
+
+      rows.forEach((row,i)=>{
+
+        row.classList.toggle(
+          'cg71-routine-hidden',
+          !routineExpanded&&i>=5
+        );
+      });
+
+      button.textContent=routineExpanded
+        ?'접기 ▲'
+        :`더보기 (${rows.length-5}개) ▼`;
+
+      button.setAttribute(
+        'aria-expanded',
+        String(routineExpanded)
+      );
+    }
+
+    button.onclick=()=>{
+
+      routineExpanded=!routineExpanded;
+
+      update();
+    };
+
+    section.append(button);
+
+    update();
+  }
+
+  /* 기존 화면 기능 유지 */
+
+  const previousRender=render;
+
+  render=function(){
+
+    init();
+    sortGroups();
+
+    /* 설정 페이지에 다시 들어오면 접기 */
+
+    if(tab==='설정'&&
+       previousTab!=='설정'){
+
+      routineExpanded=false;
+    }
+
+    previousRender();
+
+    if(tab==='설정'){
+
+      groupSettings();
+
+      routineSettings();
+    }
+
+    previousTab=tab;
+  };
+
+  init();
+  sortGroups();
+  save();
+  render();
+
+})();
+</script>
 
