@@ -2423,3 +2423,3072 @@ render();
 
 })();
 </script>
+
+<style>
+/* 차곡 V8 */
+
+/* 달력 */
+.cg8-saturday {
+  color:#3976bf!important;
+}
+
+.cg8-sunday {
+  color:#d65b5b!important;
+}
+
+.cg8-date-title {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  touch-action:pan-y;
+  cursor:pointer;
+}
+
+/* 팝업 */
+.cg8-dialog {
+  width:calc(100% - 36px);
+  max-width:420px;
+  max-height:85vh;
+  overflow:auto;
+  padding:20px;
+  border:1px solid #dce3eb;
+  border-radius:18px;
+  background:white;
+  color:#1e3a5f;
+}
+
+.cg8-dialog::backdrop {
+  background:#0005;
+}
+
+.cg8-dialog h2 {
+  margin-top:0;
+}
+
+.cg8-dialog .calendar {
+  margin:16px 0;
+}
+
+.cg8-dialog .calendar button {
+  min-height:39px;
+  font-size:14px;
+}
+
+/* 설정 */
+.cg8-setting {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+}
+
+.cg8-setting select {
+  padding:9px;
+  font-size:14px;
+}
+
+.cg8-switch {
+  width:46px;
+  height:27px;
+  padding:3px;
+  border:0;
+  border-radius:30px;
+  background:#dce3eb;
+  flex-shrink:0;
+}
+
+.cg8-switch i {
+  display:block;
+  width:21px;
+  height:21px;
+  background:white;
+  border-radius:50%;
+  transition:transform .15s;
+}
+
+.cg8-switch.on {
+  background:#1e3a5f;
+}
+
+.cg8-switch.on i {
+  transform:translateX(19px);
+}
+
+/* 영어 페이지 */
+.cg8-tabs {
+  display:flex;
+  gap:7px;
+  margin:12px 0;
+}
+
+.cg8-tabs button {
+  flex:1;
+  padding:10px;
+  font-size:14px;
+}
+
+.cg8-section h2 {
+  margin-top:0;
+  margin-bottom:10px;
+  font-size:21px;
+}
+
+.cg8-muted {
+  font-size:12px;
+  color:#68788b;
+}
+
+.cg8-progress {
+  height:5px;
+  background:#e8edf3;
+  border-radius:10px;
+  overflow:hidden;
+  margin:10px 0;
+}
+
+.cg8-progress i {
+  display:block;
+  height:100%;
+  background:#1e3a5f;
+  transition:width .2s;
+}
+
+/* 플래시카드 */
+.cg8-deck {
+  position:relative;
+  margin:14px 0 20px;
+  isolation:isolate;
+}
+
+.cg8-deck:before,
+.cg8-deck:after {
+  content:"";
+  position:absolute;
+  background:#e1e7ee;
+  border-radius:16px;
+  z-index:-1;
+}
+
+.cg8-deck:before {
+  inset:12px 8px -6px;
+}
+
+.cg8-deck:after {
+  inset:20px 16px -12px;
+  background:#edf1f6;
+}
+
+.cg8-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  min-height:210px;
+  padding:24px 18px;
+  border-radius:16px;
+  background:#f1f5fa;
+  color:#1e3a5f;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  cursor:pointer;
+}
+
+.cg8-card.flipped {
+  background:#1e3a5f;
+  color:white;
+}
+
+.cg8-card-text {
+  font-size:25px;
+  font-weight:650;
+  line-height:1.65;
+  text-align:center;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  width:100%;
+  max-height:340px;
+  overflow-y:auto;
+}
+
+.cg8-card-text.long {
+  text-align:left;
+  font-size:17px;
+  font-weight:400;
+  user-select:text;
+  -webkit-user-select:text;
+}
+
+.cg8-card-hint {
+  font-size:11px;
+  opacity:.65;
+  margin-top:20px;
+}
+
+.cg8-example {
+  width:100%;
+  font-size:14px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid #ffffff35;
+  overflow-wrap:anywhere;
+}
+
+.cg8-example-ko {
+  font-size:12px;
+  opacity:.75;
+  margin-top:8px;
+}
+
+.cg8-next {
+  animation:cg8Next .2s ease;
+}
+
+@keyframes cg8Next {
+  from {
+    opacity:0;
+    transform:translateX(14px) rotate(2deg)
+      scale(.97);
+  }
+  to {
+    opacity:1;
+    transform:translateX(0) rotate(0)
+      scale(1);
+  }
+}
+
+/* 음성 버튼 */
+.cg8-speak {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  background:transparent;
+  color:inherit;
+  padding:5px;
+  vertical-align:middle;
+}
+
+.cg8-speak svg {
+  width:17px;
+  height:17px;
+}
+
+/* 등록 */
+.cg8-form {
+  display:grid;
+  gap:8px;
+}
+
+.cg8-form input,
+.cg8-form textarea {
+  width:100%;
+  min-width:0;
+  font-size:14px;
+}
+
+.cg8-form textarea {
+  min-height:90px;
+}
+
+.cg8-form label {
+  font-size:12px;
+  color:#68788b;
+}
+
+.cg8-list-row {
+  padding:13px 0;
+  border-bottom:1px solid #eef1f5;
+  overflow-wrap:anywhere;
+  -webkit-touch-callout:none;
+}
+
+.cg8-list-row:last-child {
+  border-bottom:0;
+}
+
+.cg8-list-row strong,
+.cg8-list-row p {
+  white-space:pre-wrap;
+}
+
+.cg8-list-row p {
+  font-size:14px;
+  color:#1e3a5f;
+  margin:5px 0;
+}
+
+.cg8-fold {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:14px;
+  margin-top:12px;
+  padding:11px;
+  background:#f5f7fa;
+}
+
+.cg8-more {
+  width:100%;
+  margin-top:10px;
+  font-size:13px;
+}
+
+.cg8-summary {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
+.cg8-summary td,
+.cg8-summary th {
+  padding:11px 4px;
+  border-bottom:1px solid #eef1f5;
+  text-align:right;
+}
+
+.cg8-summary td:first-child,
+.cg8-summary th:first-child {
+  text-align:left;
+}
+
+.cg8-review-actions {
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+
+.cg8-review-actions button {
+  flex:1;
+  padding:10px;
+  font-size:13px;
+}
+
+/* 모바일 메뉴 */
+nav.cg8-nav button {
+  min-width:0;
+  padding:12px 3px;
+  font-size:13px;
+}
+
+.cg8-future-note {
+  font-size:13px;
+  color:#68788b;
+  background:#f1f5fa;
+  border-radius:12px;
+  padding:12px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .cg8-next {
+    animation:none;
+  }
+}
+</style>
+
+<script>
+(()=>{
+'use strict';
+
+if(window.chagokV8)return;
+window.chagokV8=true;
+
+/* ==============================
+   1. 기본 데이터
+============================== */
+
+function init8(){
+  db.calendarStart??='sun';
+  db.englishEnabled??=false;
+  db.englishAccent??='en-US';
+  db.englishSpeed??=1;
+
+  if(!Array.isArray(db.englishItems))
+    db.englishItems=[];
+
+  if(!Array.isArray(db.englishLogs))
+    db.englishLogs=[];
+
+  if(!Array.isArray(db.todos))
+    db.todos=[];
+}
+
+init8();
+
+let todayView=null;
+let reviewType='word';
+let registerType='word';
+let reviewMode='scheduled';
+let reviewCardId=null;
+let flipped=false;
+let previousPage='';
+let registeredOpen=false;
+let registeredMore=false;
+let finishedOpen=false;
+let finishedMore=false;
+let editingId=null;
+let reviewAnimation=false;
+let speechText='';
+let dialog8=null;
+
+const DAY_MS=86400000;
+
+function uid8(prefix='e'){
+  return prefix+
+    Date.now().toString(36)+
+    Math.random().toString(36).slice(2,8);
+}
+
+function plus8(d,n){
+  const x=date(d);
+  x.setDate(x.getDate()+n);
+  return day(x);
+}
+
+function monthPlus8(d,n){
+  const x=date(d);
+  const original=x.getDate();
+
+  x.setDate(1);
+  x.setMonth(x.getMonth()+n);
+
+  const last=new Date(
+    x.getFullYear(),
+    x.getMonth()+1,
+    0
+  ).getDate();
+
+  x.setDate(Math.min(original,last));
+
+  return day(x);
+}
+
+function shownDay8(){
+  return todayView||day();
+}
+
+function safeId8(id){
+  return /^[a-z0-9]+$/i.test(String(id));
+}
+
+function findEnglish8(id){
+  return db.englishItems.find(
+    x=>x.id===id
+  );
+}
+
+/* ==============================
+   2. 길게 누르기
+============================== */
+
+function hold8(el,action){
+  if(!el)return;
+
+  el.classList.add('cg8-date-title');
+
+  let timer=null;
+  let sx=0;
+  let sy=0;
+
+  function cancel(){
+    clearTimeout(timer);
+    timer=null;
+  }
+
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary)return;
+
+    if(e.target.closest(
+      'button,input,select,textarea'
+    ))return;
+
+    cancel();
+
+    sx=e.clientX;
+    sy=e.clientY;
+
+    timer=setTimeout(()=>{
+      cancel();
+      action();
+    },550);
+  });
+
+  el.addEventListener('pointermove',e=>{
+    if(Math.hypot(
+      e.clientX-sx,
+      e.clientY-sy
+    )>10)cancel();
+  });
+
+  [
+    'pointerup',
+    'pointercancel',
+    'pointerleave'
+  ].forEach(name=>{
+    el.addEventListener(name,cancel);
+  });
+
+  el.addEventListener('contextmenu',e=>{
+    if(e.target.closest(
+      'button,input,select'
+    ))return;
+
+    e.preventDefault();
+    cancel();
+    action();
+  });
+
+  el.tabIndex=0;
+
+  el.addEventListener('keydown',e=>{
+    if(e.target!==el)return;
+
+    if(e.key==='Enter'){
+      e.preventDefault();
+      action();
+    }
+  });
+}
+
+/* ==============================
+   3. 공통 팝업
+============================== */
+
+function close8(){
+  if(dialog8){
+    dialog8.close();
+    dialog8.remove();
+    dialog8=null;
+  }
+}
+
+function popup8(html){
+  close8();
+
+  const d=document.createElement('dialog');
+  d.className='cg8-dialog';
+  d.innerHTML=html;
+
+  document.body.append(d);
+  dialog8=d;
+
+  d.addEventListener('close',()=>{
+    d.remove();
+
+    if(dialog8===d)
+      dialog8=null;
+  });
+
+  d.addEventListener('click',e=>{
+    if(e.target!==d)return;
+
+    const r=d.getBoundingClientRect();
+
+    if(
+      e.clientX<r.left||
+      e.clientX>r.right||
+      e.clientY<r.top||
+      e.clientY>r.bottom
+    )close8();
+  });
+
+  d.showModal();
+
+  return d;
+}
+
+window.cg8Close=close8;
+
+/* ==============================
+   4. 달력 및 날짜 이동
+============================== */
+
+function weekOrder8(){
+  return db.calendarStart==='mon'
+    ?[1,2,3,4,5,6,0]
+    :[0,1,2,3,4,5,6];
+}
+
+function weekend8(n){
+  return n===0?'cg8-sunday':
+    n===6?'cg8-saturday':'';
+}
+
+function weekHeaders8(){
+  return weekOrder8().map(n=>
+    `<small class="${weekend8(n)}">
+      ${'일월화수목금토'[n]}
+    </small>`
+  ).join('');
+}
+
+function offset8(d){
+  return (
+    d.getDay()+
+    (db.calendarStart==='mon'?6:0)
+  )%7;
+}
+
+/* 기록 달력 교체 */
+calendar=function(){
+
+  const d=date(month+'-01');
+
+  const end=new Date(
+    d.getFullYear(),
+    d.getMonth()+1,
+    0
+  ).getDate();
+
+  let html=weekHeaders8()+
+    '<span></span>'.repeat(offset8(d));
+
+  for(let i=1;i<=end;i++){
+
+    const k=month+'-'+
+      String(i).padStart(2,'0');
+
+    const weekday=date(k).getDay();
+
+    const items=db.items.filter(
+      x=>rec(k,x.id)
+    );
+
+    html+=`
+      <button
+        class="calday
+          ${k===selected?'chosen':''}
+          ${db.memos?.[k]?'hasmemo':''}"
+        ${k>day()?'disabled':''}
+        onclick="pick('${k}')"
+        aria-label="${k}">
+
+        <span class="${weekend8(weekday)}">
+          ${i}
+        </span>
+
+        <span class="marks">
+          ${items.map(x=>`
+            <i style="background:${color(x)}"></i>
+          `).join('')}
+        </span>
+
+        <small id="memo-${k}">
+          ${db.memos?.[k]?'▤':''}
+        </small>
+
+      </button>`;
+  }
+
+  return html;
+};
+
+let pickerMonth=day().slice(0,7);
+let pickerTarget='today';
+
+window.cg8Picker=function(target){
+
+  pickerTarget=target;
+
+  pickerMonth=target==='today'
+    ?shownDay8().slice(0,7)
+    :month;
+
+  drawPicker8();
+};
+
+function drawPicker8(){
+
+  const d=date(pickerMonth+'-01');
+
+  const y=d.getFullYear();
+  const m=d.getMonth()+1;
+
+  const end=new Date(y,m,0).getDate();
+
+  let cells=weekHeaders8()+
+    '<span></span>'.repeat(offset8(d));
+
+  for(let i=1;i<=end;i++){
+
+    const k=pickerMonth+'-'+
+      String(i).padStart(2,'0');
+
+    const chosen=pickerTarget==='today'
+      ?shownDay8()===k
+      :selected===k;
+
+    cells+=`
+      <button
+        class="${chosen?'active':''}
+          ${chosen?'':weekend8(date(k).getDay())}"
+        ${pickerTarget==='record'&&k>day()
+          ?'disabled':''}
+        onclick="cg8SelectDate('${k}')">
+        ${i}
+      </button>`;
+  }
+
+  popup8(`
+    <h2>날짜 이동</h2>
+
+    <div class="row"
+      style="justify-content:space-between;
+      flex-wrap:nowrap">
+
+      <button onclick="cg8PickerMove(-1)">
+        ‹
+      </button>
+
+      <input
+        type="month"
+        value="${pickerMonth}"
+        aria-label="연도와 월 선택"
+        style="min-width:0;flex:1"
+        onchange="cg8PickerMonth(this.value)">
+
+      <button onclick="cg8PickerMove(1)">
+        ›
+      </button>
+
+    </div>
+
+    <div class="calendar">
+      ${cells}
+    </div>
+
+    <button
+      style="width:100%"
+      onclick="cg8SelectDate('${day()}')">
+      오늘로 돌아가기
+    </button>
+
+    <button
+      style="width:100%;margin-top:8px"
+      onclick="cg8Close()">
+      닫기
+    </button>
+  `);
+}
+
+window.cg8PickerMonth=function(v){
+
+  if(!/^\d{4}-\d{2}$/.test(v))return;
+
+  pickerMonth=v;
+  drawPicker8();
+};
+
+window.cg8PickerMove=function(n){
+
+  const d=date(pickerMonth+'-01');
+
+  d.setMonth(d.getMonth()+n);
+
+  pickerMonth=day(d).slice(0,7);
+
+  drawPicker8();
+};
+
+window.cg8SelectDate=function(d){
+
+  if(pickerTarget==='record'){
+
+    if(d>day())return;
+
+    selected=d;
+    month=d.slice(0,7);
+
+  }else{
+
+    todayView=d===day()?null:d;
+
+  }
+
+  close8();
+  render();
+};
+
+/* ==============================
+   5. 미래 To Do List
+============================== */
+
+function visibleTodo8(d){
+
+  return db.todos.filter(t=>{
+
+    if(t.start>d)return false;
+
+    if(t.done===d)return true;
+
+    if(t.done&&t.done<d)return false;
+
+    return d<=t.end;
+
+  }).sort((a,b)=>
+    Number(a.done===d)-
+    Number(b.done===d)
+  );
+}
+
+function todoLabel8(t,d){
+
+  if(t.done===d)return '완료';
+
+  const left=Math.round(
+    (date(t.end)-date(d))/DAY_MS
+  )+1;
+
+  if(left<=1)return '오늘까지';
+
+  const e=date(t.end);
+
+  return `${e.getMonth()+1}월
+    ${e.getDate()}일까지 · ${left}일 남음`;
+}
+
+window.cg8TodoAdd=function(){
+
+  const name=$('cg8-todo-name')
+    ?.value.trim();
+
+  if(!name)return;
+
+  const value=$('cg8-todo-period').value;
+
+  const days=value==='custom'
+    ?Number($('cg8-todo-custom').value)
+    :Number(value);
+
+  if(!Number.isInteger(days)||
+    days<1||days>365){
+
+    alert('1~365일 사이로 입력하세요.');
+    return;
+  }
+
+  const start=shownDay8();
+
+  db.todos.push({
+    id:uid8('t'),
+    name,
+    start,
+    end:plus8(start,days-1),
+    days,
+    done:null
+  });
+
+  db.todoOpen=true;
+
+  save();
+  render();
+};
+
+window.cg8TodoPeriod=function(v){
+
+  const input=$('cg8-todo-custom');
+
+  if(input)
+    input.hidden=v!=='custom';
+};
+
+function todoPanel8(d){
+
+  const items=visibleTodo8(d);
+
+  const done=items.filter(
+    t=>t.done===d
+  ).length;
+
+  const editable=d>=day();
+  const checkable=d===day();
+
+  const pct=items.length
+    ?Math.round(done/items.length*100)
+    :0;
+
+  return `
+    <div class="cg6-panel">
+
+      <button class="cg6-header"
+        id="cg6-header"
+        aria-expanded="${db.todoOpen!==false}"
+        onclick="cg6Toggle()">
+
+        <strong>To Do List</strong>
+
+        <small>${done}/${items.length} 완료</small>
+
+        <span id="cg6-arrow">
+          ${db.todoOpen!==false?'⌃':'⌄'}
+        </span>
+
+      </button>
+
+      <div class="cg6-progress">
+        <i style="width:${pct}%"></i>
+      </div>
+
+      <div class="cg6-content"
+        id="cg6-content"
+        ${db.todoOpen===false?'hidden':''}>
+
+        ${items.length?items.map(t=>`
+
+          <div class="cg6-task"
+            ${editable&&safeId8(t.id)
+              ?`data-cg8-todo="${t.id}"`:''}>
+
+            <input
+              type="checkbox"
+              aria-label="${esc(t.name)} 완료"
+              ${t.done===d?'checked':''}
+              ${checkable?'':'disabled'}
+              onchange="cg6Check(
+                '${t.id}',this.checked
+              )">
+
+            <div class="cg6-task-info">
+
+              <span class="${t.done===d
+                ?'cg6-done':''}">
+                ${esc(t.name)}
+              </span>
+
+              <small>
+                ${todoLabel8(t,d)}
+              </small>
+
+            </div>
+
+          </div>
+
+        `).join(''):`
+          <div class="cg6-empty">
+            등록된 할 일이 없어요.
+          </div>
+        `}
+
+        ${editable?`
+
+          <div class="cg6-form">
+
+            <input id="cg8-todo-name"
+              type="text"
+              placeholder="새로운 할 일"
+              onkeydown="if(event.key==='Enter')
+                cg8TodoAdd()">
+
+            <select id="cg8-todo-period"
+              aria-label="실천 기간"
+              onchange="cg8TodoPeriod(this.value)">
+
+              <option value="1">
+                ${d===day()?'오늘만':'하루만'}
+              </option>
+
+              <option value="3">3일</option>
+              <option value="7">7일</option>
+              <option value="custom">직접 설정</option>
+
+            </select>
+
+            <button
+              class="primary cg6-plus"
+              aria-label="할 일 추가"
+              onclick="cg8TodoAdd()">
+              +
+            </button>
+
+            <input
+              id="cg8-todo-custom"
+              class="cg6-custom"
+              type="number"
+              min="1"
+              max="365"
+              placeholder="실천 기간 (일)"
+              hidden>
+
+          </div>
+
+        `:''}
+
+      </div>
+    </div>`;
+}
+
+window.cg8TodoMenu=function(id){
+
+  const t=db.todos.find(x=>x.id===id);
+
+  if(!t)return;
+
+  popup8(`
+    <h2>${esc(t.name)}</h2>
+
+    <button style="width:100%"
+      onclick="cg8Close();cg6Edit('${id}')">
+      할 일 수정
+    </button>
+
+    <button class="danger"
+      style="width:100%;margin-top:8px"
+      onclick="cg8Close();cg6Delete('${id}')">
+      할 일 삭제
+    </button>
+
+    <button style="width:100%;margin-top:8px"
+      onclick="cg8Close()">
+      취소
+    </button>
+  `);
+};
+
+window.shiftToday=function(n){
+
+  todayView=plus8(shownDay8(),n);
+
+  if(todayView===day())
+    todayView=null;
+
+  render();
+};
+
+window.returnToday=function(){
+
+  todayView=null;
+  render();
+};
+
+/* 오늘 페이지 날짜 및 내용 갱신 */
+
+function todayUI8(){
+
+  const view=$('view');
+  const d=shownDay8();
+  const future=d>day();
+
+  const heading=[
+    ...view.querySelectorAll('h2')
+  ].find(h=>
+    /^\d{4}-\d{2}-\d{2}/.test(
+      h.textContent.trim()
+    )
+  );
+
+  if(heading){
+
+    const controls=heading.parentElement;
+
+    if(controls.classList.contains('row')){
+
+      controls.innerHTML=`
+        <button
+          aria-label="이전 날짜"
+          onclick="shiftToday(-1)">‹</button>
+
+        <h2 class="cg8-date-title"
+          id="cg8-today-heading"
+          style="margin:0;font-size:19px;
+          text-align:center">
+          ${labelDay(d)}
+        </h2>
+
+        <button
+          aria-label="다음 날짜"
+          onclick="shiftToday(1)">›</button>
+      `;
+
+      hold8(
+        $('cg8-today-heading'),
+        ()=>cg8Picker('today')
+      );
+    }
+  }
+
+  const routineTitle=[
+    ...view.querySelectorAll('strong')
+  ].find(x=>
+    x.textContent.trim()==='루틴 목록'
+  );
+
+  const sortRow=routineTitle?.closest('.row');
+
+  const routineSection=sortRow
+    ?.nextElementSibling;
+
+  const oldTodo=view.querySelector('.cg6-panel');
+
+  if(oldTodo)
+    oldTodo.outerHTML=todoPanel8(d);
+
+  else if(sortRow)
+    sortRow.insertAdjacentHTML(
+      'beforebegin',todoPanel8(d)
+    );
+
+  view.querySelectorAll('[data-cg8-todo]')
+    .forEach(el=>{
+      hold8(el,()=>cg8TodoMenu(
+        el.dataset.cg8Todo
+      ));
+    });
+
+  const summary=[
+    ...view.children
+  ].find(el=>el.tagName==='P');
+
+  if(summary){
+    summary.textContent=future
+      ?'미래의 할 일을 계획해 보세요.'
+      :`${d===day()?'오늘':'선택한 날짜'}
+        ${Object.keys(db.records[d]||{}).length}
+        개의 작은 성취`;
+  }
+
+  const back=[
+    ...view.querySelectorAll('button')
+  ].find(b=>
+    b.textContent.trim()==='오늘로 돌아가기'
+  );
+
+  if(back)back.remove();
+
+  if(d!==day()&&summary){
+
+    const button=document.createElement('button');
+
+    button.textContent='오늘로 돌아가기';
+    button.onclick=window.returnToday;
+
+    summary.after(button);
+  }
+
+  if(routineSection&&
+    routineSection.tagName==='SECTION'){
+
+    routineSection.innerHTML=future
+      ?`<p class="cg8-future-note">
+        루틴 성취는 해당 날짜부터 기록할 수 있어요.
+      </p>`
+      :checklist(d);
+
+    if(d===day()){
+
+      routineSection
+        .querySelectorAll('.cg61-body')
+        .forEach(group=>{
+
+          const rows=[
+            ...group.children
+          ].filter(el=>
+            el.classList.contains('line')
+          );
+
+          rows.sort((a,b)=>
+            Number(!!b.querySelector(
+              'input[type=checkbox]'
+            )?.checked)-
+            Number(!!a.querySelector(
+              'input[type=checkbox]'
+            )?.checked)
+          );
+
+          rows.forEach(el=>group.append(el));
+        });
+    }
+  }
+
+  const input=$('new');
+
+  if(input){
+
+    const row=input.parentElement;
+
+    row.style.display=d===day()?'':'none';
+    row.hidden=d!==day();
+
+    const tools=view.querySelector('.cg61-tools');
+
+    if(tools)
+      tools.style.display=d===day()?'':'none';
+  }
+
+  const memoSection=[
+    ...view.querySelectorAll('section')
+  ].find(s=>
+    s.querySelector('h2')
+      ?.textContent==='하루 메모'
+  );
+
+  if(memoSection){
+
+    if(future){
+
+      memoSection.innerHTML=`
+        <h2>하루 메모</h2>
+        <p class="muted">
+          해당 날짜부터 기록할 수 있어요.
+        </p>`;
+
+    }else{
+
+      memoSection.outerHTML=memo(d);
+
+    }
+  }
+
+  tick();
+}
+
+/* ==============================
+   6. 영어 음성 재생
+============================== */
+
+function stopSpeech8(){
+
+  if('speechSynthesis' in window)
+    speechSynthesis.cancel();
+
+  speechText='';
+}
+
+function speak8(text){
+
+  if(!('speechSynthesis' in window)){
+
+    alert('현재 브라우저는 음성 재생을 지원하지 않습니다.');
+    return;
+  }
+
+  if(speechText===text&&speechSynthesis.speaking){
+
+    stopSpeech8();
+    return;
+  }
+
+  stopSpeech8();
+
+  const utterance=
+    new SpeechSynthesisUtterance(text);
+
+  utterance.lang=db.englishAccent;
+  utterance.rate=Number(db.englishSpeed)||1;
+
+  const voices=speechSynthesis.getVoices();
+
+  const candidates=voices.filter(v=>
+    v.lang.replace('_','-').toLowerCase()===
+    db.englishAccent.toLowerCase()
+  );
+
+  const voice=candidates.find(v=>
+    /natural|premium|enhanced/i.test(v.name)
+  )||candidates[0]||
+    voices.find(v=>/^en/i.test(v.lang));
+
+  if(voice)
+    utterance.voice=voice;
+
+  speechText=text;
+
+  utterance.onend=()=>{
+    speechText='';
+  };
+
+  utterance.onerror=()=>{
+    speechText='';
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+window.cg8Speak=function(id,field,event){
+
+  if(event)event.stopPropagation();
+
+  const item=findEnglish8(id);
+
+  if(!item)return;
+
+  const text=field==='example'
+    ?item.example:item.en;
+
+  if(text)speak8(text);
+};
+
+function speakButton8(id,field='en'){
+
+  return `
+    <button class="cg8-speak"
+      aria-label="영어 음성 재생"
+      onclick="cg8Speak(
+        '${id}','${field}',event
+      )">
+
+      <svg viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <path d="M3 9v6h4l5 4V5L7 9z"/>
+        <path d="M16 9a4 4 0 0 1 0 6"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+
+      </svg>
+
+    </button>`;
+}
+
+/* ==============================
+   7. 영어 복습 일정
+============================== */
+
+/*
+기본 일정:
+등록 후 1일, 3일, 7일, 21일, 2개월
+
+암기 완료:
+등록 후 2일, 6일, 14일, 42일, 4개월
+*/
+
+function scheduledDate8(item,stage){
+
+  const factor=item.known?2:1;
+
+  const intervals=[1,3,7,21];
+
+  if(stage<4)
+    return plus8(
+      item.created,
+      intervals[stage]*factor
+    );
+
+  return monthPlus8(
+    item.created,
+    2*factor
+  );
+}
+
+function nextDate8(item){
+
+  if(item.finished)return null;
+
+  if(item.extraDue)
+    return item.extraDue;
+
+  if(item.pendingFinish)
+    return null;
+
+  const stage=item.stage||0;
+
+  if(stage>=5)return null;
+
+  let due=scheduledDate8(item,stage);
+
+  /*
+  밀린 일정이 한꺼번에 처리되는 것을
+  방지하기 위해 하루에 한 회차만 복습
+  */
+
+  if(item.lastReview&&due<=item.lastReview)
+    due=plus8(item.lastReview,1);
+
+  return due;
+}
+
+function dueItems8(type){
+
+  return db.englishItems.filter(x=>{
+
+    if(x.type!==type||x.finished)
+      return false;
+
+    const due=nextDate8(x);
+
+    return due&&due<=day();
+
+  }).sort((a,b)=>
+    nextDate8(a).localeCompare(nextDate8(b))||
+    a.created.localeCompare(b.created)
+  );
+}
+
+function reviewItems8(){
+
+  if(reviewMode==='free')
+    return db.englishItems.filter(
+      x=>x.type===reviewType
+    );
+
+  return dueItems8(reviewType);
+}
+
+function currentEnglish8(){
+
+  const items=reviewItems8();
+
+  let current=items.find(
+    x=>x.id===reviewCardId
+  );
+
+  if(!current){
+
+    current=items[0];
+
+    reviewCardId=current?.id||null;
+
+    flipped=false;
+  }
+
+  return current;
+}
+
+function lastReviewLabel8(item){
+
+  if(!item.lastReview)return '첫 복습';
+
+  if(item.lastReview===day())
+    return '마지막 복습 · 오늘';
+
+  if(item.lastReview===plus8(day(),-1))
+    return '마지막 복습 · 어제';
+
+  return '마지막 복습 · '+
+    item.lastReview.replace(/-/g,'.');
+}
+
+function addReviewLog8(item,mode){
+
+  const exists=db.englishLogs.some(x=>
+    x.id===item.id&&
+    x.date===day()&&
+    x.mode===mode
+  );
+
+  if(exists)return;
+
+  db.englishLogs.push({
+    id:item.id,
+    type:item.type,
+    date:day(),
+    mode
+  });
+}
+
+/* ==============================
+   8. 복습 기록 자동 저장
+============================== */
+
+function commitReview8(item){
+
+  if(!item)return;
+
+  if(reviewMode==='free'){
+
+    item.lastFreeReview=day();
+
+    addReviewLog8(item,'free');
+
+    save();
+    return;
+  }
+
+  if(item.lastReview===day())
+    return;
+
+  const due=nextDate8(item);
+
+  if(!due||due>day())return;
+
+  item.lastReview=day();
+
+  item.reviewCount=(item.reviewCount||0)+1;
+
+  addReviewLog8(item,'scheduled');
+
+  if(item.extraDue){
+
+    item.extraDue=null;
+    item.pendingFinish=true;
+
+  }else{
+
+    item.stage=(item.stage||0)+1;
+
+    if(item.stage>=5)
+      item.pendingFinish=true;
+  }
+
+  save();
+}
+
+/*
+영어 정답을 공개하는 순간 학습 기록을 저장.
+앱을 종료해도 해당 카드까지 복습 기록 유지.
+*/
+
+window.cg8Flip=function(){
+
+  const item=findEnglish8(reviewCardId);
+
+  if(!item)return;
+
+  flipped=!flipped;
+
+  if(flipped)
+    commitReview8(item);
+
+  renderEnglish8();
+};
+
+window.cg8Known=function(id,value){
+
+  const item=findEnglish8(id);
+
+  if(!item)return;
+
+  item.known=!!value;
+
+  save();
+  renderEnglish8();
+};
+
+window.cg8Finish=function(id,extra){
+
+  const item=findEnglish8(id);
+
+  if(!item)return;
+
+  item.pendingFinish=false;
+
+  if(extra){
+
+    item.finished=false;
+    item.extraDue=monthPlus8(day(),2);
+
+  }else{
+
+    item.finished=true;
+    item.extraDue=null;
+    item.finishedDate=day();
+
+  }
+
+  save();
+
+  reviewCardId=null;
+  flipped=false;
+
+  renderEnglish8();
+};
+
+window.cg8Restart=function(id){
+
+  const item=findEnglish8(id);
+
+  if(!item)return;
+
+  item.finished=false;
+  item.pendingFinish=false;
+  item.extraDue=day();
+
+  save();
+  renderEnglish8();
+};
+
+window.cg8ReviewType=function(type){
+
+  stopSpeech8();
+
+  reviewType=type;
+  reviewCardId=null;
+  flipped=false;
+
+  renderEnglish8();
+};
+
+window.cg8ReviewMode=function(mode){
+
+  stopSpeech8();
+
+  reviewMode=mode;
+  reviewCardId=null;
+  flipped=false;
+
+  renderEnglish8();
+};
+
+window.cg8NextCard=function(direction=1){
+
+  stopSpeech8();
+
+  const old=findEnglish8(reviewCardId);
+
+  if(old?.pendingFinish&&
+    reviewMode==='scheduled'){
+
+    alert('추가 복습 또는 복습 종료를 선택하세요.');
+    return;
+  }
+
+  const items=reviewItems8();
+
+  if(!items.length){
+
+    reviewCardId=null;
+
+  }else{
+
+    const index=items.findIndex(
+      x=>x.id===reviewCardId
+    );
+
+    if(index===-1){
+
+      reviewCardId=items[0].id;
+
+    }else{
+
+      const next=(
+        index+direction+items.length
+      )%items.length;
+
+      reviewCardId=items[next].id;
+    }
+  }
+
+  flipped=false;
+  reviewAnimation=true;
+
+  renderEnglish8();
+};
+
+/* ==============================
+   9. 복습 화면
+============================== */
+
+function reviewSection8(){
+
+  const wordCount=dueItems8('word').length;
+  const sentenceCount=dueItems8('sentence').length;
+
+  let item=findEnglish8(reviewCardId);
+
+  /*
+  정답 확인 직후에도 해당 카드 유지
+  */
+
+  if(!item||
+    item.type!==reviewType||
+    (!flipped&&
+      reviewMode==='scheduled'&&
+      item.lastReview!==day()&&
+      !dueItems8(reviewType).includes(item))){
+
+    item=currentEnglish8();
+  }
+
+  if(!item&&reviewMode==='scheduled'){
+
+    item=db.englishItems.find(x=>
+      x.type===reviewType&&x.pendingFinish
+    );
+
+    if(item){
+
+      reviewCardId=item.id;
+      flipped=true;
+    }
+  }
+
+  let html=`
+    <section class="cg8-section">
+
+      <h2>복습</h2>
+
+      <div class="cg8-muted">
+        오늘의 복습 · 단어 ${wordCount}개
+        / 문장 ${sentenceCount}개
+      </div>
+
+      <div class="cg8-tabs">
+
+        <button
+          class="${reviewType==='word'
+            ?'active':''}"
+          onclick="cg8ReviewType('word')">
+          단어
+        </button>
+
+        <button
+          class="${reviewType==='sentence'
+            ?'active':''}"
+          onclick="cg8ReviewType('sentence')">
+          문장
+        </button>
+
+      </div>
+
+      <div class="cg8-tabs">
+
+        <button
+          class="${reviewMode==='scheduled'
+            ?'active':''}"
+          onclick="cg8ReviewMode('scheduled')">
+          오늘의 복습
+        </button>
+
+        <button
+          class="${reviewMode==='free'
+            ?'active':''}"
+          onclick="cg8ReviewMode('free')">
+          자유 복습
+        </button>
+
+      </div>`;
+
+  if(item){
+
+    const text=flipped?item.en:item.ko;
+
+    const long=text.length>100||
+      text.includes('\n');
+
+    html+=`
+
+      <div class="row"
+        style="justify-content:space-between">
+
+        <small class="cg8-muted">
+          ${lastReviewLabel8(item)}
+        </small>
+
+        <small class="cg8-muted">
+          복습 ${item.reviewCount||0}회
+        </small>
+
+      </div>
+
+      <div class="cg8-deck">
+
+        <div
+          id="cg8-flashcard"
+          class="cg8-card
+            ${flipped?'flipped':''}
+            ${reviewAnimation?'cg8-next':''}">
+
+          <div class="cg8-card-text
+            ${long?'long':''}">
+
+            ${esc(text)}
+
+            ${flipped
+              ?speakButton8(item.id):''}
+
+          </div>
+
+          ${flipped&&item.example?`
+
+            <div class="cg8-example">
+              ${esc(item.example)}
+              ${speakButton8(item.id,'example')}
+
+              ${item.exampleKo?`
+                <div class="cg8-example-ko">
+                  ${esc(item.exampleKo)}
+                </div>`:''}
+
+            </div>
+
+          `:''}
+
+          <div class="cg8-card-hint">
+            ${flipped
+              ?'눌러서 한글 보기'
+              :'눌러서 정답 확인'}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="cg8-muted"
+        style="text-align:center">
+        좌우로 밀어 카드 넘기기
+      </div>
+
+      <div class="row"
+        style="justify-content:space-between;
+        margin-top:14px">
+
+        <label class="row">
+
+          <input type="checkbox"
+            ${item.known?'checked':''}
+            onchange="cg8Known(
+              '${item.id}',this.checked
+            )">
+
+          암기 완료
+
+        </label>
+
+        <small>
+          ${item.known
+            ?'복습 주기 2배'
+            :'기본 복습 주기'}
+        </small>
+
+      </div>
+
+      ${item.pendingFinish&&
+        reviewMode==='scheduled'?`
+
+        <p class="muted">
+          정규 복습 주기를 모두 마쳤어요.
+        </p>
+
+        <div class="cg8-review-actions">
+
+          <button onclick="cg8Finish(
+            '${item.id}',true
+          )">
+            2개월 뒤 추가 복습
+          </button>
+
+          <button class="primary"
+            onclick="cg8Finish(
+              '${item.id}',false
+            )">
+            복습 종료
+          </button>
+
+        </div>
+
+      `:`
+
+        <div class="cg8-review-actions">
+
+          <button
+            onclick="cg8NextCard(-1)"
+            aria-label="이전 카드">
+            ‹
+          </button>
+
+          <button class="primary"
+            onclick="cg8NextCard(1)">
+            다음 카드 ›
+          </button>
+
+        </div>
+
+      `}
+
+    `;
+
+  }else{
+
+    html+=`
+      <div style="text-align:center;
+        padding:35px 10px">
+
+        <strong>
+          ${reviewMode==='free'
+            ?'등록된 항목이 없어요.'
+            :'오늘의 복습을 모두 마쳤어요.'}
+        </strong>
+
+        <p class="cg8-muted">
+          작은 배움도 차곡차곡.
+        </p>
+
+      </div>`;
+  }
+
+  const finished=db.englishItems.filter(
+    x=>x.finished&&x.type===reviewType
+  );
+
+  html+=`
+
+    <button class="cg8-fold"
+      onclick="cg8ToggleFinished()">
+
+      <span>복습 종료 목록</span>
+
+      <span>
+        ${finished.length}개
+        ${finishedOpen?'⌃':'⌄'}
+      </span>
+
+    </button>
+
+    ${finishedOpen?`
+
+      ${finished.slice(
+        0,finishedMore?finished.length:5
+      ).map(x=>`
+
+        <div class="cg8-list-row">
+
+          <strong>${esc(x.ko)}</strong>
+
+          <p>
+            ${esc(x.en)}
+            ${speakButton8(x.id)}
+          </p>
+
+          <small>
+            ${lastReviewLabel8(x)}
+          </small>
+
+          <button
+            style="font-size:12px;
+              padding:6px;
+              margin-top:8px;
+              display:block"
+            onclick="cg8Restart('${x.id}')">
+            다시 복습하기
+          </button>
+
+        </div>
+
+      `).join('')||`
+        <p class="muted">
+          복습을 종료한 항목이 없어요.
+        </p>`}
+
+      ${finished.length>5?`
+        <button class="cg8-more"
+          onclick="cg8FinishedMore()">
+          ${finishedMore
+            ?'접기 ▲'
+            :`더보기 (${finished.length-5}개) ▼`}
+        </button>
+      `:''}
+
+    `:''}
+
+    </section>`;
+
+  reviewAnimation=false;
+
+  return html;
+}
+
+window.cg8ToggleFinished=function(){
+
+  finishedOpen=!finishedOpen;
+  finishedMore=false;
+
+  renderEnglish8();
+};
+
+window.cg8FinishedMore=function(){
+
+  finishedMore=!finishedMore;
+  renderEnglish8();
+};
+
+/* 카드 스와이프 */
+
+function bindFlashcard8(){
+
+  const card=$('cg8-flashcard');
+
+  if(!card)return;
+
+  let startX=0;
+  let startY=0;
+  let active=false;
+
+  card.addEventListener('pointerdown',e=>{
+
+    if(e.target.closest('button'))return;
+
+    startX=e.clientX;
+    startY=e.clientY;
+
+    active=true;
+  });
+
+  card.addEventListener('pointerup',e=>{
+
+    if(!active)return;
+
+    active=false;
+
+    if(e.target.closest('button'))return;
+
+    const dx=e.clientX-startX;
+    const dy=e.clientY-startY;
+
+    if(
+      Math.abs(dx)>45&&
+      Math.abs(dx)>Math.abs(dy)*1.3
+    ){
+
+      cg8NextCard(dx<0?1:-1);
+
+    }else if(
+      Math.abs(dx)<12&&
+      Math.abs(dy)<12
+    ){
+
+      cg8Flip();
+    }
+  });
+
+  card.addEventListener('pointercancel',()=>{
+    active=false;
+  });
+
+  card.tabIndex=0;
+
+  card.addEventListener('keydown',e=>{
+
+    if(e.target!==card)return;
+
+    if(e.key==='Enter'||e.key===' '){
+
+      e.preventDefault();
+      cg8Flip();
+
+    }else if(e.key==='ArrowRight'){
+
+      cg8NextCard(1);
+
+    }else if(e.key==='ArrowLeft'){
+
+      cg8NextCard(-1);
+    }
+  });
+}
+
+/* ==============================
+   10. 단어 및 문장 등록
+============================== */
+
+let draft8={
+  ko:'',
+  en:'',
+  example:'',
+  exampleKo:''
+};
+
+function captureDraft8(){
+
+  if(!$('cg8-ko'))return;
+
+  draft8.ko=$('cg8-ko').value;
+  draft8.en=$('cg8-en').value;
+  draft8.example=$('cg8-example')?.value||'';
+  draft8.exampleKo=$('cg8-example-ko')?.value||'';
+}
+
+window.cg8RegisterType=function(type){
+
+  captureDraft8();
+
+  registerType=type;
+  registeredMore=false;
+
+  renderEnglish8(false);
+};
+
+window.cg8Register=function(){
+
+  captureDraft8();
+
+  const ko=draft8.ko.trim();
+  const en=draft8.en.trim();
+
+  if(!ko||!en){
+
+    alert('한글과 영어를 모두 입력하세요.');
+    return;
+  }
+
+  const duplicate=db.englishItems.some(x=>
+    x.id!==editingId&&
+    x.type===registerType&&
+    x.ko===ko&&
+    x.en.toLowerCase()===en.toLowerCase()
+  );
+
+  if(duplicate){
+
+    alert('이미 등록된 항목입니다.');
+    return;
+  }
+
+  const values={
+    type:registerType,
+    ko,
+    en,
+    example:registerType==='word'
+      ?draft8.example.trim():'',
+    exampleKo:registerType==='word'
+      ?draft8.exampleKo.trim():''
+  };
+
+  if(editingId){
+
+    const item=findEnglish8(editingId);
+
+    if(item)Object.assign(item,values);
+
+  }else{
+
+    db.englishItems.push({
+      id:uid8(),
+      ...values,
+      created:day(),
+      stage:0,
+      known:false,
+      finished:false,
+      pendingFinish:false,
+      extraDue:null,
+      lastReview:null,
+      reviewCount:0
+    });
+  }
+
+  editingId=null;
+
+  draft8={
+    ko:'',
+    en:'',
+    example:'',
+    exampleKo:''
+  };
+
+  save();
+
+  renderEnglish8(false);
+};
+
+window.cg8EditEnglish=function(id){
+
+  const item=findEnglish8(id);
+
+  if(!item)return;
+
+  close8();
+
+  editingId=id;
+  registerType=item.type;
+
+  draft8={
+    ko:item.ko,
+    en:item.en,
+    example:item.example||'',
+    exampleKo:item.exampleKo||''
+  };
+
+  renderEnglish8(false);
+
+  $('cg8-register-section')
+    ?.scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+};
+
+window.cg8DeleteEnglish=function(id){
+
+  if(!confirm(
+    '이 항목과 관련 복습 기록을 삭제할까요?'
+  ))return;
+
+  db.englishItems=db.englishItems.filter(
+    x=>x.id!==id
+  );
+
+  db.englishLogs=db.englishLogs.filter(
+    x=>x.id!==id
+  );
+
+  if(reviewCardId===id){
+
+    reviewCardId=null;
+    flipped=false;
+  }
+
+  if(editingId===id){
+
+    editingId=null;
+
+    draft8={
+      ko:'',
+      en:'',
+      example:'',
+      exampleKo:''
+    };
+  }
+
+  close8();
+  save();
+  renderEnglish8(false);
+};
+
+window.cg8EnglishMenu=function(id){
+
+  const item=findEnglish8(id);
+
+  if(!item)return;
+
+  popup8(`
+    <h2 style="overflow-wrap:anywhere">
+      ${esc(item.ko)}
+    </h2>
+
+    <button style="width:100%"
+      onclick="cg8EditEnglish('${id}')">
+      수정
+    </button>
+
+    <button class="danger"
+      style="width:100%;margin-top:8px"
+      onclick="cg8DeleteEnglish('${id}')">
+      삭제
+    </button>
+
+    <button style="width:100%;margin-top:8px"
+      onclick="cg8Close()">
+      취소
+    </button>
+  `);
+};
+
+window.cg8CancelEdit=function(){
+
+  editingId=null;
+
+  draft8={
+    ko:'',
+    en:'',
+    example:'',
+    exampleKo:''
+  };
+
+  renderEnglish8(false);
+};
+
+window.cg8ToggleRegistered=function(){
+
+  registeredOpen=!registeredOpen;
+  registeredMore=false;
+
+  renderEnglish8();
+};
+
+window.cg8RegisteredMore=function(){
+
+  registeredMore=!registeredMore;
+  renderEnglish8();
+};
+
+function registerSection8(){
+
+  const items=db.englishItems
+    .filter(x=>x.type===registerType)
+    .slice().reverse();
+
+  const word=registerType==='word';
+
+  return `
+
+    <section
+      class="cg8-section"
+      id="cg8-register-section">
+
+      <h2>단어 · 문장 등록</h2>
+
+      <div class="cg8-tabs">
+
+        <button
+          class="${word?'active':''}"
+          onclick="cg8RegisterType('word')">
+          단어
+        </button>
+
+        <button
+          class="${!word?'active':''}"
+          onclick="cg8RegisterType('sentence')">
+          문장
+        </button>
+
+      </div>
+
+      <div class="cg8-form">
+
+        <label for="cg8-ko">한글</label>
+
+        ${word?`
+          <input type="text"
+            id="cg8-ko"
+            placeholder="한글 뜻 입력"
+            value="${esc(draft8.ko)}">
+        `:`
+          <textarea id="cg8-ko"
+            placeholder="한글 문장 또는 긴 글">
+            ${esc(draft8.ko)}</textarea>
+        `}
+
+        <label for="cg8-en">영어</label>
+
+        ${word?`
+          <input type="text"
+            id="cg8-en"
+            placeholder="영어 단어 입력"
+            value="${esc(draft8.en)}">
+        `:`
+          <textarea id="cg8-en"
+            placeholder="영어 문장 또는 긴 글">
+            ${esc(draft8.en)}</textarea>
+        `}
+
+        ${word?`
+
+          <label for="cg8-example">
+            예문 (선택)
+          </label>
+
+          <textarea id="cg8-example"
+            placeholder="영어 예문">${esc(
+              draft8.example
+            )}</textarea>
+
+          <textarea id="cg8-example-ko"
+            placeholder="예문 해석 (선택)">${esc(
+              draft8.exampleKo
+            )}</textarea>
+
+        `:''}
+
+        <button class="primary"
+          onclick="cg8Register()">
+          ${editingId?'수정 완료':'+ 등록'}
+        </button>
+
+        ${editingId?`
+          <button onclick="cg8CancelEdit()">
+            수정 취소
+          </button>
+        `:''}
+
+      </div>
+
+      <button class="cg8-fold"
+        onclick="cg8ToggleRegistered()">
+
+        <span>등록 목록</span>
+
+        <span>
+          ${items.length}개
+          ${registeredOpen?'⌃':'⌄'}
+        </span>
+
+      </button>
+
+      ${registeredOpen?`
+
+        ${items.slice(
+          0,registeredMore?items.length:5
+        ).map(x=>`
+
+          <div class="cg8-list-row"
+            data-cg8-english="${x.id}">
+
+            <strong>${esc(x.ko)}</strong>
+
+            <p>
+              ${esc(x.en)}
+              ${speakButton8(x.id)}
+            </p>
+
+            ${x.example?`
+
+              <p style="font-size:12px">
+                ${esc(x.example)}
+                ${speakButton8(x.id,'example')}
+              </p>
+
+              <small>${esc(x.exampleKo||'')}</small>
+
+            `:''}
+
+            <div class="cg8-muted"
+              style="margin-top:7px">
+
+              등록일 · ${x.created}
+
+              ${x.known?' · 암기 완료':''}
+
+              ${x.finished?' · 복습 종료':''}
+
+            </div>
+
+            <div class="cg8-muted">
+
+              ${nextDate8(x)
+                ?'다음 복습 · '+nextDate8(x)
+                :''}
+
+            </div>
+
+          </div>
+
+        `).join('')||`
+          <p class="muted">
+            등록된 항목이 없어요.
+          </p>
+        `}
+
+        ${items.length>5?`
+          <button class="cg8-more"
+            onclick="cg8RegisteredMore()">
+
+            ${registeredMore
+              ?'접기 ▲'
+              :`더보기 (${items.length-5}개) ▼`}
+
+          </button>
+        `:''}
+
+      `:''}
+
+    </section>`;
+}
+
+/* ==============================
+   11. 영어 학습 현황
+============================== */
+
+let englishStatPeriod='주간';
+
+window.cg8StatPeriod=function(v){
+
+  englishStatPeriod=v;
+  renderEnglish8();
+};
+
+function englishStats8(){
+
+  const words=db.englishItems.filter(
+    x=>x.type==='word'
+  );
+
+  const sentences=db.englishItems.filter(
+    x=>x.type==='sentence'
+  );
+
+  const wk=words.filter(x=>x.known).length;
+
+  const sk=sentences.filter(x=>x.known).length;
+
+  const wp=words.length
+    ?Math.round(wk/words.length*100):0;
+
+  const sp=sentences.length
+    ?Math.round(sk/sentences.length*100):0;
+
+  const wf=words.filter(x=>x.finished).length;
+
+  const sf=sentences.filter(x=>x.finished).length;
+
+  const days=englishStatPeriod==='주간'
+    ?7:englishStatPeriod==='월간'?30:365;
+
+  const start=plus8(day(),1-days);
+
+  const logs=db.englishLogs.filter(x=>
+    x.date>=start&&x.date<=day()
+  );
+
+  const recent=Array.from(
+    {length:7},(_,i)=>{
+
+      const d=plus8(day(),i-6);
+
+      return {
+        date:d,
+        n:db.englishLogs.filter(
+          x=>x.date===d
+        ).length
+      };
+    }
+  );
+
+  const max=Math.max(
+    1,...recent.map(x=>x.n)
+  );
+
+  const upcoming={};
+
+  db.englishItems.forEach(x=>{
+
+    const due=nextDate8(x);
+
+    if(!due||due<=day())return;
+
+    upcoming[due]??={
+      word:0,
+      sentence:0
+    };
+
+    upcoming[due][x.type]++;
+  });
+
+  const dates=Object.keys(upcoming)
+    .sort().slice(0,7);
+
+  return `
+
+    <section class="cg8-section">
+
+      <h2>학습 현황</h2>
+
+      <table class="cg8-summary">
+
+        <tr>
+          <th></th>
+          <th>단어</th>
+          <th>문장</th>
+        </tr>
+
+        ${[
+          ['전체 등록',words.length,sentences.length],
+          ['암기 완료',wk,sk],
+          ['복습 진행 중',words.length-wf,
+            sentences.length-sf],
+          ['복습 종료',wf,sf]
+        ].map(r=>`
+          <tr>
+            <td>${r[0]}</td>
+            <td>${r[1]}개</td>
+            <td>${r[2]}개</td>
+          </tr>
+        `).join('')}
+
+      </table>
+
+      <div style="margin-top:18px">
+
+        <div class="row"
+          style="justify-content:space-between">
+
+          <strong>단어 암기율</strong>
+          <small>${wp}%</small>
+
+        </div>
+
+        <div class="bar">
+          <i style="width:${wp}%"></i>
+        </div>
+
+        <div class="row"
+          style="justify-content:space-between;
+          margin-top:15px">
+
+          <strong>문장 암기율</strong>
+          <small>${sp}%</small>
+
+        </div>
+
+        <div class="bar">
+          <i style="width:${sp}%"></i>
+        </div>
+
+      </div>
+
+      <h3 style="font-size:16px">
+        복습 기록
+      </h3>
+
+      <div class="cg8-tabs">
+
+        ${['주간','월간','연간'].map(p=>`
+
+          <button
+            class="${p===englishStatPeriod
+              ?'active':''}"
+            onclick="cg8StatPeriod('${p}')">
+            ${p}
+          </button>
+
+        `).join('')}
+
+      </div>
+
+      <p class="cg8-muted">
+
+        ${start} ~ ${day()}
+
+      </p>
+
+      <div class="row"
+        style="justify-content:space-between">
+
+        <span>단어 ${logs.filter(
+          x=>x.type==='word'
+        ).length}회</span>
+
+        <span>문장 ${logs.filter(
+          x=>x.type==='sentence'
+        ).length}회</span>
+
+      </div>
+
+      <h3 style="font-size:15px;margin-top:25px">
+        최근 7일간 복습
+      </h3>
+
+      <div class="chartbars"
+        style="gap:5px;padding-top:18px">
+
+        ${recent.map(x=>`
+
+          <div class="chartcol"
+            style="min-width:0">
+
+            <div class="charttrack"
+              style="height:100px">
+
+              <div class="chartfill"
+                style="height:${x.n/max*100}%">
+
+                <span class="chartcount">
+                  ${x.n}
+                </span>
+
+              </div>
+
+            </div>
+
+            <div class="chartname">
+
+              ${Number(x.date.slice(5,7))}/
+              ${Number(x.date.slice(8,10))}
+
+            </div>
+
+          </div>
+
+        `).join('')}
+
+      </div>
+
+      <h3 style="font-size:15px;margin-top:25px">
+        다가오는 복습 일정
+      </h3>
+
+      ${dates.map(d=>`
+
+        <div class="line">
+
+          <span class="name">
+            ${d===plus8(day(),1)
+              ?'내일':d}
+          </span>
+
+          <small>
+            단어 ${upcoming[d].word}개 ·
+            문장 ${upcoming[d].sentence}개
+          </small>
+
+        </div>
+
+      `).join('')||`
+
+        <p class="muted">
+          예정된 복습 일정이 없어요.
+        </p>
+
+      `}
+
+      <button
+        style="width:100%;margin-top:12px"
+        onclick="cg8FreeStart()">
+        자유 복습 시작
+      </button>
+
+    </section>`;
+}
+
+window.cg8FreeStart=function(){
+
+  cg8ReviewMode('free');
+
+  $('view').scrollIntoView({
+    behavior:'smooth'
+  });
+};
+
+/* ==============================
+   12. 영어 페이지 렌더링
+============================== */
+
+function renderEnglish8(capture=true){
+
+  init8();
+
+  if(capture)
+    captureDraft8();
+
+  $('view').innerHTML=
+    reviewSection8()+
+    registerSection8()+
+    englishStats8();
+
+  bindFlashcard8();
+
+  document.querySelectorAll(
+    '[data-cg8-english]'
+  ).forEach(el=>{
+
+    hold8(el,()=>cg8EnglishMenu(
+      el.dataset.cg8English
+    ));
+
+  });
+
+  /*
+  긴 글의 줄바꿈 및 입력값 보존
+  */
+
+  if($('cg8-ko'))
+    $('cg8-ko').value=draft8.ko;
+
+  if($('cg8-en'))
+    $('cg8-en').value=draft8.en;
+
+  if($('cg8-example'))
+    $('cg8-example').value=draft8.example;
+
+  if($('cg8-example-ko'))
+    $('cg8-example-ko').value=draft8.exampleKo;
+}
+
+/* ==============================
+   13. 설정 페이지
+============================== */
+
+window.cg8CalendarStart=function(v){
+
+  db.calendarStart=
+    v==='mon'?'mon':'sun';
+
+  save();
+  render();
+};
+
+window.cg8ToggleEnglish=function(){
+
+  db.englishEnabled=!db.englishEnabled;
+
+  stopSpeech8();
+
+  if(!db.englishEnabled&&tab==='영어 복습')
+    tab='설정';
+
+  save();
+  render();
+};
+
+window.cg8Accent=function(v){
+
+  stopSpeech8();
+
+  db.englishAccent=
+    v==='en-GB'?'en-GB':'en-US';
+
+  save();
+};
+
+window.cg8Speed=function(v){
+
+  stopSpeech8();
+
+  db.englishSpeed=Number(v);
+
+  save();
+};
+
+function settings8(){
+
+  const section=document.createElement('section');
+
+  section.innerHTML=`
+
+    <h2>달력 설정</h2>
+
+    <div class="cg8-setting">
+
+      <span>일주일 시작 요일</span>
+
+      <select
+        aria-label="일주일 시작 요일"
+        onchange="cg8CalendarStart(this.value)">
+
+        <option value="sun"
+          ${db.calendarStart==='sun'
+            ?'selected':''}>
+          일요일
+        </option>
+
+        <option value="mon"
+          ${db.calendarStart==='mon'
+            ?'selected':''}>
+          월요일
+        </option>
+
+      </select>
+
+    </div>
+
+    <p class="muted">
+      토요일은 파란색, 일요일은 빨간색으로
+      표시됩니다.
+    </p>
+
+  `;
+
+  const feature=document.createElement('section');
+
+  feature.innerHTML=`
+
+    <h2>추가 기능</h2>
+
+    <div class="cg8-setting">
+
+      <div>
+
+        <strong>영어 복습</strong>
+
+        <div class="cg8-muted"
+          style="margin-top:5px">
+          영어 복습 페이지 활성화
+        </div>
+
+      </div>
+
+      <button
+        class="cg8-switch
+          ${db.englishEnabled?'on':''}"
+        role="switch"
+        aria-label="영어 복습 활성화"
+        aria-checked="${db.englishEnabled}"
+        onclick="cg8ToggleEnglish()">
+
+        <i></i>
+
+      </button>
+
+    </div>
+
+    ${db.englishEnabled?`
+
+      <h3 style="font-size:16px">
+        영어 음성 설정
+      </h3>
+
+      <div class="cg8-setting">
+
+        <span>발음</span>
+
+        <select onchange="cg8Accent(this.value)">
+
+          <option value="en-US"
+            ${db.englishAccent==='en-US'
+              ?'selected':''}>
+            미국식
+          </option>
+
+          <option value="en-GB"
+            ${db.englishAccent==='en-GB'
+              ?'selected':''}>
+            영국식
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="cg8-setting">
+
+        <span>재생 속도</span>
+
+        <select onchange="cg8Speed(this.value)">
+
+          ${[
+            [0.8,'느리게'],
+            [1,'보통'],
+            [1.2,'빠르게']
+          ].map(([v,l])=>`
+
+            <option value="${v}"
+              ${Number(db.englishSpeed)===v
+                ?'selected':''}>
+              ${l}
+            </option>
+
+          `).join('')}
+
+        </select>
+
+      </div>
+
+      <p class="muted">
+        기기에 설치된 영어 음성을 이용합니다.
+        음성 품질은 기기에 따라 달라질 수 있습니다.
+      </p>
+
+    `:''}
+
+  `;
+
+  const dataHeading=[
+    ...$('view').querySelectorAll('h2')
+  ].find(h=>h.textContent==='데이터 관리');
+
+  if(dataHeading){
+
+    dataHeading.before(section,feature);
+
+  }else{
+
+    $('view').append(section,feature);
+  }
+}
+
+/* ==============================
+   14. 하단 메뉴
+============================== */
+
+window.cg8Navigate=function(page){
+
+  if(tab==='영어 복습')
+    captureDraft8();
+
+  stopSpeech8();
+
+  tab=page;
+
+  render();
+};
+
+function nav8(){
+
+  const pages=db.englishEnabled
+    ?['오늘','기록','통계','영어 복습','설정']
+    :['오늘','기록','통계','설정'];
+
+  $('nav').classList.toggle(
+    'cg8-nav',db.englishEnabled
+  );
+
+  $('nav').innerHTML=pages.map(p=>`
+
+    <button
+      class="${tab===p?'active':''}"
+      onclick="cg8Navigate('${p}')">
+      ${p}
+    </button>
+
+  `).join('');
+}
+
+/* ==============================
+   15. 기존 기능 통합
+============================== */
+
+const previousRender8=render;
+
+render=function(){
+
+  init8();
+
+  if(previousPage!==tab)
+    stopSpeech8();
+
+  if(tab==='영어 복습'&&!db.englishEnabled)
+    tab='설정';
+
+  if(tab==='영어 복습'){
+
+    renderEnglish8();
+
+  }else{
+
+    previousRender8();
+
+    if(tab==='오늘'){
+
+      todayUI8();
+
+    }else if(tab==='기록'){
+
+      const title=[
+        ...$('view').querySelectorAll('strong')
+      ].find(el=>
+        /^\d{4}-\d{2}$/.test(
+          el.textContent.trim()
+        )
+      );
+
+      if(title){
+
+        hold8(title,()=>cg8Picker('record'));
+      }
+
+    }else if(tab==='설정'){
+
+      settings8();
+
+    }
+  }
+
+  nav8();
+
+  previousPage=tab;
+};
+
+/* 페이지 종료 시 데이터 및 음성 정리 */
+
+window.addEventListener('pagehide',()=>{
+
+  stopSpeech8();
+
+  save();
+});
+
+document.addEventListener(
+  'visibilitychange',()=>{
+
+    if(document.hidden){
+
+      stopSpeech8();
+      save();
+
+    }
+  }
+);
+
+/* 초기 실행 */
+
+save();
+render();
+
+})();
+</script>
