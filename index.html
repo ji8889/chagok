@@ -5492,3 +5492,291 @@ render();
 
 })();
 </script>
+<script>
+(()=>{
+  const previousRender=render;
+
+  render=function(){
+    previousRender();
+
+    document.querySelectorAll('.calday')
+      .forEach(button=>{
+        const marker=button.querySelector(
+          'small[id^="memo-"]'
+        );
+
+        if(!marker)return;
+
+        const d=marker.id.replace('memo-','');
+
+        const hasMemo=!!String(
+          db.memos?.[d]||''
+        ).trim();
+
+        button.classList.toggle(
+          'hasmemo',hasMemo
+        );
+      });
+  };
+
+  render();
+})();
+</script>
+
+<style>
+/* 플래시카드 중앙 정렬 수정 */
+
+.cg8-card {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  min-height:210px;
+  padding:36px 20px;
+}
+
+.cg8-card-text {
+  display:block;
+  width:100%;
+  margin:0;
+  padding:0;
+  text-align:center;
+  line-height:1.5;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.cg8-card-text.long {
+  text-align:left;
+  white-space:pre-wrap;
+  max-height:340px;
+  overflow-y:auto;
+  font-size:17px;
+}
+
+.cg8-card-hint {
+  position:absolute;
+  bottom:12px;
+  left:0;
+  right:0;
+  margin:0;
+  text-align:center;
+  font-size:11px;
+  opacity:.65;
+}
+
+.cg8-speak {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px;
+  margin:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  vertical-align:middle;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+.cg8-speak svg {
+  width:19px;
+  height:19px;
+  pointer-events:none;
+}
+</style>
+
+<script>
+(()=>{
+  if(window.chagokV81)return;
+  window.chagokV81=true;
+
+  /* 카드 내부 불필요한 공백 제거 */
+
+  function fixCard(){
+
+    document.querySelectorAll('.cg8-card-text')
+      .forEach(el=>{
+
+        const nodes=[...el.childNodes];
+
+        nodes.forEach(node=>{
+          if(node.nodeType===3){
+            node.textContent=
+              node.textContent.trim();
+          }
+        });
+
+      });
+  }
+
+  const observer=new MutationObserver(()=>{
+    fixCard();
+  });
+
+  observer.observe($('view'),{
+    childList:true,
+    subtree:true
+  });
+
+  fixCard();
+
+  /* 영어 음성 재생 개선 */
+
+  let currentVoice=null;
+  let currentText='';
+  let voices=[];
+
+  const supported=
+    'speechSynthesis' in window &&
+    'SpeechSynthesisUtterance' in window;
+
+  function loadVoices(){
+
+    if(!supported)return;
+
+    voices=window.speechSynthesis.getVoices();
+  }
+
+  if(supported){
+
+    loadVoices();
+
+    window.speechSynthesis.addEventListener(
+      'voiceschanged',
+      loadVoices
+    );
+  }
+
+  window.cg8Speak=function(id,field,event){
+
+    if(event){
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    if(!supported){
+
+      alert('현재 브라우저는 음성 재생을 지원하지 않습니다.');
+      return;
+    }
+
+    const item=db.englishItems?.find(
+      x=>x.id===id
+    );
+
+    if(!item)return;
+
+    const text=String(
+      field==='example'
+        ?item.example||''
+        :item.en||''
+    ).trim();
+
+    if(!text)return;
+
+    const synth=window.speechSynthesis;
+
+    /* 같은 버튼을 다시 누르면 중단 */
+
+    if(
+      currentText===text &&
+      (synth.speaking||synth.pending)
+    ){
+
+      synth.cancel();
+
+      currentText='';
+      currentVoice=null;
+
+      return;
+    }
+
+    if(synth.speaking||synth.pending){
+      synth.cancel();
+    }
+
+    loadVoices();
+
+    const lang=db.englishAccent||'en-US';
+
+    const utterance=
+      new SpeechSynthesisUtterance(text);
+
+    utterance.lang=lang;
+    utterance.rate=
+      Number(db.englishSpeed)||1;
+
+    utterance.pitch=1;
+    utterance.volume=1;
+
+    const matching=voices.filter(v=>
+      v.lang.replace('_','-').toLowerCase()
+      ===lang.toLowerCase()
+    );
+
+    const voice=
+      matching.find(v=>
+        /premium|enhanced|natural/i.test(
+          v.name
+        )
+      )||
+      matching[0]||
+      voices.find(v=>/^en/i.test(v.lang));
+
+    if(voice){
+
+      utterance.voice=voice;
+      utterance.lang=voice.lang;
+    }
+
+    /* 재생 객체 유지 */
+
+    currentVoice=utterance;
+    currentText=text;
+
+    utterance.onend=()=>{
+
+      if(currentVoice===utterance){
+
+        currentVoice=null;
+        currentText='';
+      }
+    };
+
+    utterance.onerror=e=>{
+
+      if(currentVoice===utterance){
+
+        currentVoice=null;
+        currentText='';
+      }
+
+      if(
+        e.error==='canceled'||
+        e.error==='interrupted'
+      )return;
+
+      alert(
+        '음성을 재생할 수 없습니다.\n'+
+        '기기의 영어 음성 설정과 음량을 확인해주세요.'
+      );
+    };
+
+    try{
+
+      if(synth.paused){
+        synth.resume();
+      }
+
+      synth.speak(utterance);
+
+    }catch(e){
+
+      alert('음성 재생에 실패했습니다.');
+    }
+  };
+
+})();
+</script>
